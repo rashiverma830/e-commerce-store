@@ -63,11 +63,12 @@ export function WardrobeOutfits() {
           </div>
 
           {/* Right Equation Column: 4 Clean White Cards */}
-          <div className="lg:col-span-8 flex items-center justify-center lg:justify-end gap-3 sm:gap-4 md:gap-5 overflow-x-auto py-2">
+          <div className="lg:col-span-8 min-w-0 overflow-x-auto py-2 px-1">
+            <div className="flex items-center gap-2.5 sm:gap-3.5 xl:gap-5 w-fit mx-auto lg:ml-auto lg:mr-0">
             {/* Card 1: Linen Shirt */}
             <Link 
               to="/shop?category=shirts" 
-              className="group flex-shrink-0 w-[125px] sm:w-[145px] md:w-[155px] bg-white dark:bg-[#222222] rounded-[16px] sm:rounded-[20px] p-2.5 sm:p-3 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center"
+              className="group flex-shrink-0 w-[120px] sm:w-[135px] xl:w-[155px] bg-white dark:bg-[#222222] rounded-[16px] sm:rounded-[20px] p-2.5 sm:p-3 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center"
             >
               <div className="w-full aspect-[4/5] rounded-[12px] overflow-hidden flex items-center justify-center bg-transparent">
                 <img 
@@ -89,7 +90,7 @@ export function WardrobeOutfits() {
             {/* Card 2: Tailored Trouser */}
             <Link 
               to="/shop?category=trousers" 
-              className="group flex-shrink-0 w-[125px] sm:w-[145px] md:w-[155px] bg-white dark:bg-[#222222] rounded-[16px] sm:rounded-[20px] p-2.5 sm:p-3 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center"
+              className="group flex-shrink-0 w-[120px] sm:w-[135px] xl:w-[155px] bg-white dark:bg-[#222222] rounded-[16px] sm:rounded-[20px] p-2.5 sm:p-3 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center"
             >
               <div className="w-full aspect-[4/5] rounded-[12px] overflow-hidden flex items-center justify-center bg-transparent">
                 <img 
@@ -111,7 +112,7 @@ export function WardrobeOutfits() {
             {/* Card 3: Blazer */}
             <Link 
               to="/shop?category=outerwear" 
-              className="group flex-shrink-0 w-[125px] sm:w-[145px] md:w-[155px] bg-white dark:bg-[#222222] rounded-[16px] sm:rounded-[20px] p-2.5 sm:p-3 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center"
+              className="group flex-shrink-0 w-[120px] sm:w-[135px] xl:w-[155px] bg-white dark:bg-[#222222] rounded-[16px] sm:rounded-[20px] p-2.5 sm:p-3 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center"
             >
               <div className="w-full aspect-[4/5] rounded-[12px] overflow-hidden flex items-center justify-center bg-transparent">
                 <img 
@@ -133,7 +134,7 @@ export function WardrobeOutfits() {
             {/* Card 4: Complete Look */}
             <Link 
               to="/shop" 
-              className="group flex-shrink-0 w-[135px] sm:w-[155px] md:w-[170px] bg-white dark:bg-[#222222] rounded-[16px] sm:rounded-[20px] p-2 sm:p-2.5 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center"
+              className="group flex-shrink-0 w-[130px] sm:w-[145px] xl:w-[170px] bg-white dark:bg-[#222222] rounded-[16px] sm:rounded-[20px] p-2 sm:p-2.5 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center"
             >
               <div className="w-full aspect-[3/4] rounded-[12px] overflow-hidden bg-[#efefef] dark:bg-neutral-800">
                 <img 
@@ -146,6 +147,7 @@ export function WardrobeOutfits() {
                 Complete Look
               </span>
             </Link>
+            </div>
           </div>
         </div>
       </div>

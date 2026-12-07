@@ -450,7 +450,7 @@ export function StyleStudio() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             
             {/* Left Column: Heading & CTAs */}
-            <div className="lg:col-span-5 flex flex-col justify-center">
+            <div className="lg:col-span-4 flex flex-col justify-center">
               <span className="text-[10px] sm:text-[11px] font-sans font-semibold tracking-[0.25em] text-neutral-500 dark:text-neutral-400 uppercase">
                 {currentLook.tag}
               </span>
@@ -483,12 +483,13 @@ export function StyleStudio() {
             </div>
 
             {/* Right Column: 4 Clean White Equation Cards */}
-            <div className="lg:col-span-7 flex items-center justify-center lg:justify-end gap-2.5 sm:gap-3.5 md:gap-4.5 overflow-x-auto py-2 no-scrollbar">
+            <div className="lg:col-span-8 min-w-0 overflow-x-auto py-2 px-1 no-scrollbar">
+              <div className="flex items-center gap-2 sm:gap-3 xl:gap-4 w-fit mx-auto lg:ml-auto lg:mr-0">
               
               {/* Card 1: Linen Shirt */}
               <div 
                 onClick={() => handleEquip(currentLook.shirt)}
-                className={`group flex-shrink-0 w-[115px] sm:w-[135px] md:w-[148px] bg-white dark:bg-[#202020] rounded-[18px] sm:rounded-[22px] p-2.5 sm:p-3 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_25px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center cursor-pointer border relative ${
+                className={`group flex-shrink-0 w-[115px] sm:w-[130px] xl:w-[148px] bg-white dark:bg-[#202020] rounded-[18px] sm:rounded-[22px] p-2.5 sm:p-3 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_25px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center cursor-pointer border relative ${
                   equipped.tops?.id === currentLook.shirt.id
                     ? 'border-neutral-950 dark:border-white ring-1 ring-neutral-950 dark:ring-white'
                     : 'border-neutral-200/60 dark:border-neutral-800/80'
@@ -520,7 +521,7 @@ export function StyleStudio() {
               {/* Card 2: Tailored Trouser */}
               <div 
                 onClick={() => handleEquip(currentLook.trouser)}
-                className={`group flex-shrink-0 w-[115px] sm:w-[135px] md:w-[148px] bg-white dark:bg-[#202020] rounded-[18px] sm:rounded-[22px] p-2.5 sm:p-3 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_25px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center cursor-pointer border relative ${
+                className={`group flex-shrink-0 w-[115px] sm:w-[130px] xl:w-[148px] bg-white dark:bg-[#202020] rounded-[18px] sm:rounded-[22px] p-2.5 sm:p-3 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_25px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center cursor-pointer border relative ${
                   equipped.bottoms?.id === currentLook.trouser.id
                     ? 'border-neutral-950 dark:border-white ring-1 ring-neutral-950 dark:ring-white'
                     : 'border-neutral-200/60 dark:border-neutral-800/80'
@@ -552,7 +553,7 @@ export function StyleStudio() {
               {/* Card 3: Blazer */}
               <div 
                 onClick={() => handleEquip(currentLook.blazer)}
-                className={`group flex-shrink-0 w-[115px] sm:w-[135px] md:w-[148px] bg-white dark:bg-[#202020] rounded-[18px] sm:rounded-[22px] p-2.5 sm:p-3 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_25px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center cursor-pointer border relative ${
+                className={`group flex-shrink-0 w-[115px] sm:w-[130px] xl:w-[148px] bg-white dark:bg-[#202020] rounded-[18px] sm:rounded-[22px] p-2.5 sm:p-3 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_25px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center cursor-pointer border relative ${
                   equipped.tops?.id === currentLook.blazer.id
                     ? 'border-neutral-950 dark:border-white ring-1 ring-neutral-950 dark:ring-white'
                     : 'border-neutral-200/60 dark:border-neutral-800/80'
@@ -584,7 +585,7 @@ export function StyleStudio() {
               {/* Card 4: Complete Look */}
               <div 
                 onClick={() => handleFitCuratedLook(currentLook)}
-                className="group flex-shrink-0 w-[125px] sm:w-[145px] md:w-[165px] bg-white dark:bg-[#202020] rounded-[18px] sm:rounded-[22px] p-2.5 sm:p-3 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_25px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center cursor-pointer border border-neutral-200/60 dark:border-neutral-800/80 relative ring-1 ring-neutral-950/5"
+                className="group flex-shrink-0 w-[125px] sm:w-[140px] xl:w-[165px] bg-white dark:bg-[#202020] rounded-[18px] sm:rounded-[22px] p-2.5 sm:p-3 pb-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_25px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-center cursor-pointer border border-neutral-200/60 dark:border-neutral-800/80 relative ring-1 ring-neutral-950/5"
                 title="Click to fit complete look on Model in Studio"
               >
                 <div className="w-full aspect-[3/4] rounded-[12px] overflow-hidden bg-neutral-100 dark:bg-neutral-800">
@@ -599,6 +600,7 @@ export function StyleStudio() {
                 </span>
               </div>
 
+              </div>
             </div>
 
           </div>
