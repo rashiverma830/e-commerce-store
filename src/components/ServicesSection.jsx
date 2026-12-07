@@ -4,33 +4,67 @@ import { Link } from 'react-router-dom';
 const slides = [
   {
     id: 1,
-    img: '/images/services/services-bw-slide-1.webp?v=hd',
-    alt: 'Curated Wardrobe Styling',
-    link: '/services'
+    img: '/images/services/models%20pic/model1.jpg',
+    alt: 'Fashion Model Pose'
   },
   {
     id: 2,
-    img: '/images/services/services-bw-slide-2.webp',
-    alt: 'Luxury Minimalist Tailoring',
-    link: '/services'
+    img: '/images/services/models%20pic/model2.jpg',
+    alt: 'Capsule Fashion Collection'
   },
   {
     id: 3,
-    img: '/images/services/services-bw-slide-3.webp',
-    alt: 'Curated Fashion Atelier',
-    link: '/services'
+    img: '/images/services/models%20pic/model3.jpg',
+    alt: 'Editorial Fashion Style'
   },
   {
     id: 4,
-    img: '/images/services/services-bw-slide-4.webp',
-    alt: 'Timeless Aesthetic Lifestyle',
-    link: '/services'
+    img: '/images/services/models%20pic/model4.jpg',
+    alt: 'Luxury Apparel Showcase'
+  },
+  {
+    id: 5,
+    img: '/images/services/models%20pic/model5.jpg',
+    alt: 'Contemporary Fashion Look'
+  },
+  {
+    id: 6,
+    img: '/images/services/models%20pic/model6.jpg',
+    alt: 'Minimalist Fashion Portrait'
+  }
+];
+
+const paletteOptions = [
+  {
+    id: 'rose',
+    name: 'Rose Magenta',
+    color: '#E63946',
+    video: '/video%20home/Change_video_dress_color_theme_20261006161828.mp4'
+  },
+  {
+    id: 'beige',
+    name: 'Sand Beige',
+    color: '#D4C3B3',
+    video: '/video%20home/Nude_color_dress_needed_20261006161829.mp4'
+  },
+  {
+    id: 'black',
+    name: 'Onyx Black',
+    color: '#111111',
+    video: '/video%20home/Model_changing_outfit_colors_20261006161829.mp4'
+  },
+  {
+    id: 'white',
+    name: 'Ivory White',
+    color: '#F4F4F0',
+    video: '/video%20home/Fashion_outfit_transformation_video_20261006161828.mp4'
   }
 ];
 
 export function ServicesSection() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [direction, setDirection] = useState('next');
+  const [selectedPalette, setSelectedPalette] = useState(paletteOptions[0]);
 
   const nextSlide = () => {
     setDirection('next');
@@ -46,21 +80,73 @@ export function ServicesSection() {
     <section className="w-full bg-white dark:bg-[#0c0c0c] overflow-hidden border-t border-b border-neutral-200/80 dark:border-neutral-800">
       <div className="flex flex-col lg:flex-row w-full items-stretch min-h-[320px] md:min-h-[360px] lg:min-h-[390px] max-h-[420px]">
         
-        {/* LEFT HALF: Black & White with subtle warm tone Rack Image + Top Tag */}
-        <div className="w-full lg:w-[49%] relative min-h-[260px] sm:min-h-[320px] lg:min-h-[390px] overflow-hidden group">
-          <img 
-            src="/images/services/services-bw-rack.webp?v=hd" 
-            alt="Curated Clothes Collection Rack" 
-            className="w-full h-full object-cover object-center select-none transition-transform duration-1000 group-hover:scale-105"
-            loading="eager"
+        {/* LEFT HALF: High-Definition Outfit Transformation Video + Modern Overlay Tags */}
+        <div className="w-full lg:w-[49%] relative min-h-[260px] sm:min-h-[320px] lg:min-h-[390px] overflow-hidden group bg-neutral-900">
+          <video 
+            key={selectedPalette.id}
+            src={selectedPalette.video} 
+            autoPlay 
+            loop 
+            muted 
+            playsInline 
+            className="w-full h-full object-cover object-center select-none contrast-[1.04] brightness-[1.02] transition-transform duration-1000 group-hover:scale-[1.03]"
           />
+
+          {/* Subtle Luxury Gradient Vignette for Depth */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none"></div>
 
           {/* Top-Left Vertical Tag: CLOTHES FOR A BETTER TOMORROW */}
           <div className="absolute top-6 left-6 sm:top-8 sm:left-8 flex items-start gap-2.5 z-10 pointer-events-none">
-            <div className="w-[1.2px] h-8 bg-neutral-800 dark:bg-neutral-200 mt-0.5"></div>
-            <span className="text-[8.5px] sm:text-[9px] font-sans font-semibold tracking-[0.24em] text-neutral-800 dark:text-neutral-200 uppercase leading-[1.35]">
+            <div className="w-[2px] h-8 bg-white/90 shadow-sm mt-0.5"></div>
+            <span className="text-[8.5px] sm:text-[9px] font-sans font-bold tracking-[0.24em] text-white uppercase leading-[1.35] drop-shadow-md">
               CLOTHES<br />FOR A<br />BETTER<br />TOMORROW
             </span>
+          </div>
+
+          {/* Bottom-Left Modern Glass Badge */}
+          <div className="absolute bottom-6 left-6 sm:bottom-8 sm:left-8 z-10 flex items-center gap-3 pointer-events-none">
+            <div className="bg-black/50 backdrop-blur-md border border-white/20 px-4 py-2 rounded-full flex items-center gap-2.5 shadow-lg">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span className="text-[9px] font-sans font-bold tracking-[0.2em] text-white uppercase">AUTUMN / WINTER '26 • {selectedPalette.name}</span>
+            </div>
+          </div>
+
+          {/* Right-Side Editorial Design Overlays */}
+          
+          {/* 1. Arc Geometric Curves Graphic on Top-Right */}
+          <div className="absolute top-0 right-0 w-36 h-36 pointer-events-none opacity-30 z-10 hidden sm:block">
+            <svg viewBox="0 0 100 100" fill="none" className="w-full h-full stroke-white">
+              <circle cx="100" cy="0" r="30" strokeWidth="0.8" />
+              <circle cx="100" cy="0" r="55" strokeWidth="0.8" />
+              <circle cx="100" cy="0" r="80" strokeWidth="0.8" />
+            </svg>
+          </div>
+
+          {/* 2. Right-Side Interactive Dress Color Palette Swatches */}
+          <div className="absolute top-1/2 right-6 -translate-y-1/2 z-20 hidden sm:flex flex-col items-center gap-2.5 bg-black/40 backdrop-blur-md p-2.5 rounded-full border border-white/20 shadow-xl">
+            <span className="text-[7.5px] font-bold tracking-[0.2em] uppercase text-white/80 [writing-mode:vertical-lr] rotate-180 mb-1">PALETTE</span>
+            {paletteOptions.map((opt) => (
+              <button
+                key={opt.id}
+                onClick={() => setSelectedPalette(opt)}
+                className={`w-4 h-4 rounded-full border border-white/50 transition-all duration-300 shadow-md cursor-pointer hover:scale-125 ${
+                  selectedPalette.id === opt.id 
+                    ? 'ring-2 ring-white scale-125 shadow-lg opacity-100' 
+                    : 'opacity-70 hover:opacity-100'
+                }`}
+                style={{ backgroundColor: opt.color }}
+                title={opt.name}
+                aria-label={`Select ${opt.name} palette`}
+              />
+            ))}
+          </div>
+
+          {/* 3. Glowing Four-Point Luxury Star Emblem on Bottom-Right */}
+          <div className="absolute bottom-6 right-6 z-10 hidden sm:flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 px-3 py-1.5 rounded-full shadow-lg">
+            <svg className="w-3.5 h-3.5 text-amber-300 animate-pulse" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
+            </svg>
+            <span className="text-[8.5px] font-serif tracking-[0.2em] uppercase text-white font-medium">LUXE LOOK</span>
           </div>
         </div>
 
@@ -85,31 +171,31 @@ export function ServicesSection() {
             </h2>
           </div>
 
-          {/* Interactive Slide Container with Thick White Frame & Soft Elevation */}
+          {/* Interactive Slide Container with Sharp Crisp High-Res Image Display */}
           <div className="w-full max-w-[420px] relative">
-            <div className="relative w-full aspect-[16/9] overflow-hidden rounded-[2px] bg-neutral-100 dark:bg-neutral-900 border-[5px] sm:border-[6px] border-white dark:border-neutral-700 shadow-[0_8px_25px_rgba(0,0,0,0.1)]">
+            <div className="relative w-full aspect-[16/9] overflow-hidden rounded-[4px] bg-neutral-100 dark:bg-neutral-900 border-[5px] sm:border-[6px] border-white dark:border-neutral-700 shadow-[0_8px_25px_rgba(0,0,0,0.1)]">
               {slides.map((slide, idx) => (
                 <div
                   key={slide.id}
-                  className={`absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] transform ${
+                  className={`absolute inset-0 transition-all duration-500 ease-out transform ${
                     idx === currentSlide 
                       ? 'opacity-100 scale-100 translate-x-0 z-10' 
                       : direction === 'next'
-                        ? 'opacity-0 scale-95 translate-x-8 pointer-events-none z-0'
-                        : 'opacity-0 scale-95 -translate-x-8 pointer-events-none z-0'
+                        ? 'opacity-0 scale-95 translate-x-6 pointer-events-none z-0'
+                        : 'opacity-0 scale-95 -translate-x-6 pointer-events-none z-0'
                   }`}
                 >
                   <img 
                     src={slide.img} 
                     alt={slide.alt} 
-                    className="w-full h-full object-cover select-none transition-transform duration-700 hover:scale-105"
+                    className="w-full h-full object-cover object-center select-none antialiased"
                   />
                 </div>
               ))}
             </div>
 
             {/* Slide Dots Indicator */}
-            <div className="flex justify-center items-center gap-1.5 mt-2">
+            <div className="flex justify-center items-center gap-1.5 mt-2.5">
               {slides.map((_, idx) => (
                 <button
                   key={idx}
@@ -117,10 +203,10 @@ export function ServicesSection() {
                     setDirection(idx > currentSlide ? 'next' : 'prev');
                     setCurrentSlide(idx);
                   }}
-                  className={`h-1 transition-all duration-300 rounded-full ${
+                  className={`h-1.5 transition-all duration-300 rounded-full ${
                     idx === currentSlide 
-                      ? 'w-5 bg-neutral-900 dark:bg-white' 
-                      : 'w-1 bg-neutral-300 dark:bg-neutral-600 hover:bg-neutral-400'
+                      ? 'w-6 bg-neutral-900 dark:bg-white' 
+                      : 'w-1.5 bg-neutral-300 dark:bg-neutral-600 hover:bg-neutral-400'
                   }`}
                   aria-label={`Go to slide ${idx + 1}`}
                 />

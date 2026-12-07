@@ -3,12 +3,41 @@ import { useState, useRef, useEffect } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ChevronRight, Heart, Plus, Minus } from 'lucide-react';
+import { ChevronRight, Heart, Plus, Minus, Sparkles, Maximize2, Minimize2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { products } from '../data/products';
 import { useCart } from '../hooks/useCart';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const COLOR_NAMES = {
+  '#000000': 'Onyx Black',
+  '#ffffff': 'Ivory White',
+  '#d2b48c': 'Sand Beige / Camel',
+  '#704226': 'Rich Brown',
+  '#6b4226': 'Rich Brown',
+  '#8b4513': 'Rich Brown',
+  '#5c4033': 'Rich Brown',
+  '#e89cae': 'Blush Pink',
+  '#d48293': 'Blush Pink',
+  '#ffc0cb': 'Rose Pink',
+  '#e8a598': 'Blush Pink',
+  '#ff0000': 'Crimson Red',
+  '#dc2626': 'Crimson Red',
+  '#00ff00': 'Neon Green',
+  '#166534': 'Forest Green',
+  '#15803d': 'Emerald Green',
+  '#ffff00': 'Vibrant Yellow',
+  '#facc15': 'Vibrant Yellow',
+  '#0000ff': 'Cobalt Blue',
+  '#2563eb': 'Royal Blue',
+  '#1d4ed8': 'Royal Blue',
+};
+
+const getColorName = (hex) => {
+  if (!hex) return '';
+  return COLOR_NAMES[hex.toLowerCase()] || hex;
+};
 
 export function ProductDetails() {
   const { id } = useParams();
@@ -19,6 +48,7 @@ export function ProductDetails() {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [accordionOpen, setAccordionOpen] = useState(null);
+  const [imageFitMode, setImageFitMode] = useState('contain');
   
   const container = useRef();
   const imageContainerRef = useRef();
@@ -40,25 +70,33 @@ export function ProductDetails() {
     const foundProduct = products.find(p => p._id.toString() === id?.toString());
     
     if (foundProduct) {
+      const defaultColor = foundProduct.colors ? foundProduct.colors[0] : "#d2b48c";
+      const allImages = foundProduct.colorImages 
+        ? Object.values(foundProduct.colorImages) 
+        : (foundProduct.images || [foundProduct.img1, foundProduct.img2]);
+      const initialImage = foundProduct.colorImages?.[defaultColor] || foundProduct.img1;
+
       setProduct({
         ...foundProduct,
-        image: foundProduct.img1, // Map img1 to image for the detail view
-        images: foundProduct.images || [foundProduct.img1, foundProduct.img2],
-        colors: foundProduct.colors || ["#000000"],
+        image: initialImage,
+        images: allImages,
+        colors: foundProduct.colors || ["#d2b48c", "#ffffff", "#000000"],
+        colorImages: foundProduct.colorImages,
         description: foundProduct.description || fallbackProduct.description,
         materials: foundProduct.materials || fallbackProduct.materials,
         care: foundProduct.care || fallbackProduct.care
       });
       // Set default color
-      setSelectedColor(foundProduct.colors ? foundProduct.colors[0] : "#000000");
+      setSelectedColor(defaultColor);
       setSelectedSize(foundProduct.category === 'Shoes' ? '6' : 'M');
+      setActiveImageIndex(0);
     } else {
       setProduct({
         ...fallbackProduct,
         images: [fallbackProduct.image, fallbackProduct.image, fallbackProduct.image],
-        colors: ["#000000", "#ffffff"]
+        colors: ["#d2b48c", "#ffffff", "#000000"]
       });
-      setSelectedColor("#000000");
+      setSelectedColor("#d2b48c");
       setSelectedSize("M");
     }
     
@@ -105,6 +143,37 @@ export function ProductDetails() {
   const toggleAccordion = (idx) => {
     setAccordionOpen(accordionOpen === idx ? null : idx);
   };
+
+  const handleSelectColor = (color) => {
+    setSelectedColor(color);
+    if (product?.colorImages && product.colorImages[color]) {
+      const matchingImg = product.colorImages[color];
+      const foundIdx = product.images.indexOf(matchingImg);
+      if (foundIdx !== -1) {
+        setActiveImageIndex(foundIdx);
+      } else {
+        setProduct(prev => ({
+          ...prev,
+          image: matchingImg,
+          images: [matchingImg, ...prev.images]
+        }));
+        setActiveImageIndex(0);
+      }
+      const colorLabel = getColorName(color);
+      toast.info(`Switched to ${colorLabel}`);
+    }
+  };
+
+  // Auto-sync selectedColor when activeImageIndex changes
+  useEffect(() => {
+    if (product?.colorImages && product.images?.[activeImageIndex]) {
+      const activeImg = product.images[activeImageIndex];
+      const matchedColor = Object.keys(product.colorImages).find(c => product.colorImages[c] === activeImg);
+      if (matchedColor && matchedColor !== selectedColor) {
+        setSelectedColor(matchedColor);
+      }
+    }
+  }, [activeImageIndex, product]);
 
   if (loading) return (
     <div className="flex justify-center items-center min-h-screen bg-white dark:bg-[#0a0a0a]">
@@ -153,18 +222,23 @@ export function ProductDetails() {
               {product.colors && (
                 <div className="awwwards-action mb-8 max-w-md">
                   <div className="flex justify-between items-end mb-4 border-b border-black/10 dark:border-white/10 pb-4">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-500">Select Color</span>
+                    <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-500">
+                      Select Color: <strong className="text-black dark:text-white capitalize font-bold">
+                        {getColorName(selectedColor)}
+                      </strong>
+                    </span>
                   </div>
                   <div className="flex gap-4">
                     {product.colors.map(color => (
                       <button 
                         key={color}
-                        onClick={() => setSelectedColor(color)}
-                        className={`w-10 h-10 rounded-full border border-black/10 dark:border-white/10 shadow-sm relative transition-all duration-300 ${
-                          selectedColor === color ? 'scale-110 shadow-md' : 'hover:scale-110 hover:shadow-md'
+                        onClick={() => handleSelectColor(color)}
+                        className={`w-10 h-10 rounded-full border border-black/10 dark:border-white/10 shadow-sm relative transition-all duration-300 cursor-pointer ${
+                          selectedColor === color ? 'scale-110 shadow-md ring-2 ring-black dark:ring-white' : 'hover:scale-110 hover:shadow-md'
                         }`}
                         style={{ backgroundColor: color }}
-                        aria-label={`Select color ${color}`}
+                        aria-label={`Select color ${getColorName(color)}`}
+                        title={getColorName(color)}
                       >
                         <div className={`absolute inset-[-6px] rounded-full border transition-all duration-300 ${
                           selectedColor === color ? 'border-black dark:border-white' : 'border-transparent'
@@ -203,20 +277,30 @@ export function ProductDetails() {
               </div>
 
               {/* Actions */}
-              <div className="awwwards-action flex gap-4 max-w-md mb-20">
-                <button 
-                  onClick={() => {
-                    addToCart({ ...product, selectedColor, selectedSize });
-                    toast.success('Added to bag');
-                  }}
-                  className="flex-1 bg-black dark:bg-white text-white dark:text-black h-16 font-sans font-bold uppercase tracking-[0.3em] text-[10px] hover:bg-slate-900 dark:hover:bg-slate-100 transition-colors flex items-center justify-center gap-3 group"
+              <div className="awwwards-action max-w-md mb-20">
+                <div className="flex gap-4">
+                  <button 
+                    onClick={() => {
+                      addToCart({ ...product, selectedColor, selectedSize });
+                      toast.success('Added to bag');
+                    }}
+                    className="flex-1 bg-black dark:bg-white text-white dark:text-black h-16 font-sans font-bold uppercase tracking-[0.3em] text-[10px] hover:bg-slate-900 dark:hover:bg-slate-100 transition-colors flex items-center justify-center gap-3 group"
+                  >
+                    Add to Bag
+                    <span className="w-4 h-[1px] bg-white dark:bg-black group-hover:translate-x-2 transition-transform duration-300" />
+                  </button>
+                  <button className="w-16 h-16 flex items-center justify-center border border-black/10 dark:border-white/10 hover:border-black dark:hover:border-white transition-colors group">
+                    <Heart size={20} strokeWidth={1} className="group-hover:scale-110 transition-transform" />
+                  </button>
+                </div>
+
+                <Link
+                  to="/style-studio"
+                  className="w-full mt-3 py-3 rounded-full border border-purple-500/40 bg-purple-500/5 hover:bg-purple-500/10 text-purple-700 dark:text-purple-300 font-bold uppercase tracking-[0.2em] text-[10px] flex items-center justify-center gap-2 transition-colors"
                 >
-                  Add to Bag
-                  <span className="w-4 h-[1px] bg-white dark:bg-black group-hover:translate-x-2 transition-transform duration-300" />
-                </button>
-                <button className="w-16 h-16 flex items-center justify-center border border-black/10 dark:border-white/10 hover:border-black dark:hover:border-white transition-colors group">
-                  <Heart size={20} strokeWidth={1} className="group-hover:scale-110 transition-transform" />
-                </button>
+                  <Sparkles size={13} className="text-purple-500" />
+                  <span>Try On in Virtual Style Studio</span>
+                </Link>
               </div>
 
               {/* Custom Accordion Details */}
@@ -257,13 +341,32 @@ export function ProductDetails() {
           <div className="w-full lg:w-[60%] flex flex-col gap-6">
             
             {/* The Main Card */}
-            <div className="w-full h-[60vh] lg:h-[80vh] rounded-3xl overflow-hidden relative bg-slate-50 dark:bg-[#111] shadow-2xl group">
+            <div className="w-full h-[65vh] lg:h-[82vh] rounded-3xl overflow-hidden relative shadow-2xl group border border-black/10 dark:border-white/10 bg-neutral-100 dark:bg-neutral-900/60 flex items-center justify-center">
+               {/* Ambient soft glow background */}
+               <img 
+                 src={product.images[activeImageIndex]} 
+                 alt="" 
+                 aria-hidden="true"
+                 className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-25 scale-110 pointer-events-none select-none transition-all duration-700" 
+               />
+
+               {/* Main Product Image (Full photo visible) */}
                <img 
                  key={activeImageIndex} 
                  src={product.images[activeImageIndex]} 
                  alt={`${product.name} view`} 
-                 className="absolute inset-0 w-full h-full object-cover object-center animate-in fade-in zoom-in-95 duration-700"
+                 className={`relative z-10 w-full h-full ${imageFitMode === 'contain' ? 'object-contain object-center' : 'object-cover object-top'} animate-in fade-in zoom-in-95 duration-500`}
                />
+
+               {/* View Mode Toggle Button */}
+               <button 
+                 onClick={() => setImageFitMode(prev => prev === 'contain' ? 'cover' : 'contain')}
+                 className="absolute top-4 right-4 z-30 px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-black/95 backdrop-blur-md shadow-md text-[10px] font-bold uppercase tracking-wider text-black dark:text-white flex items-center gap-1.5 hover:scale-105 transition-all cursor-pointer border border-black/10 dark:border-white/10"
+                 title={imageFitMode === 'contain' ? 'Switch to Fill/Zoom' : 'Switch to Full Photo'}
+               >
+                 {imageFitMode === 'contain' ? <Maximize2 size={13} /> : <Minimize2 size={13} />}
+                 <span>{imageFitMode === 'contain' ? 'Full Photo' : 'Fill'}</span>
+               </button>
                
                {/* Controls */}
                <div className="absolute inset-0 flex items-center justify-between p-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -299,16 +402,28 @@ export function ProductDetails() {
             </div>
             
             {/* Elegant Mini Thumbnails Below Card */}
-            <div className="flex justify-center lg:justify-start gap-4 overflow-x-auto hide-scrollbar pt-2">
+            <div className="flex justify-center lg:justify-start gap-4 overflow-x-auto hide-scrollbar py-4 px-2">
               {product.images.map((img, idx) => (
                  <button 
                    key={idx}
                    onClick={() => setActiveImageIndex(idx)}
-                   className={`w-20 h-28 flex-shrink-0 rounded-2xl overflow-hidden relative transition-all duration-300 ${
-                     activeImageIndex === idx ? 'ring-2 ring-offset-2 ring-black dark:ring-white scale-105' : 'opacity-60 hover:opacity-100'
+                   className={`w-20 h-28 flex-shrink-0 rounded-2xl overflow-hidden relative transition-all duration-300 cursor-pointer p-0 block ${
+                     activeImageIndex === idx 
+                       ? 'shadow-lg scale-[1.03]' 
+                       : 'opacity-60 hover:opacity-100'
                    }`}
+                   title={`View image ${idx + 1}`}
                  >
-                   <img src={img} className="w-full h-full object-cover" alt={`Thumbnail ${idx + 1}`} />
+                   <img src={img} className="w-full h-full object-cover block" alt={`Thumbnail ${idx + 1}`} />
+                   {/* Full complete border frame - never cut off */}
+                   <span 
+                     aria-hidden="true" 
+                     className={`pointer-events-none absolute inset-0 rounded-2xl transition-all duration-300 ${
+                       activeImageIndex === idx 
+                         ? 'border-[2.5px] border-black dark:border-white z-10' 
+                         : 'border border-black/15 dark:border-white/20'
+                     }`}
+                   />
                  </button>
               ))}
             </div>

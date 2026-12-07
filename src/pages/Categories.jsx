@@ -190,28 +190,34 @@ export function Categories() {
               
               {/* Left Column (Shifted Down) */}
               <div className="flex flex-col gap-4 lg:gap-6 flex-1 mt-16">
-                <div className="w-full aspect-[4/5] rounded-3xl overflow-hidden shadow-xl group">
-                  <img src="https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=800" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="Luxury Fashion" />
-                </div>
-                <div className="w-full aspect-square rounded-3xl overflow-hidden shadow-xl group relative">
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-500 z-10 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                    <span className="text-white text-xs font-bold uppercase tracking-widest border border-white px-4 py-2 rounded-full">Shop Bags</span>
+                <Link to="/shop?category=Outerwear" className="w-full aspect-[4/5] rounded-3xl overflow-hidden shadow-xl group relative block">
+                  <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500">
+                    <span className="text-white text-xs font-bold uppercase tracking-widest bg-white/20 border border-white/40 px-5 py-2.5 rounded-full backdrop-blur-md transform scale-90 group-hover:scale-100 transition-transform duration-500 shadow-xl">Outerwear</span>
                   </div>
-                  <img src="https://images.pexels.com/photos/904350/pexels-photo-904350.jpeg?auto=compress&cs=tinysrgb&w=800" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="Bags" />
-                </div>
+                  <img src="https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=800" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="Outerwear" />
+                </Link>
+                <Link to="/shop?category=Designer%20Bags" className="w-full aspect-square rounded-3xl overflow-hidden shadow-xl group relative block">
+                  <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500">
+                    <span className="text-white text-xs font-bold uppercase tracking-widest bg-white/20 border border-white/40 px-5 py-2.5 rounded-full backdrop-blur-md transform scale-90 group-hover:scale-100 transition-transform duration-500 shadow-xl">Designer Bags</span>
+                  </div>
+                  <img src="/images/brands/hd/card-prada.jpg" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="Bags" />
+                </Link>
               </div>
 
               {/* Right Column (Shifted Up) */}
               <div className="flex flex-col gap-4 lg:gap-6 flex-1 mb-16">
-                <div className="w-full aspect-[4/5] rounded-3xl overflow-hidden shadow-xl group relative">
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-500 z-10 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                    <span className="text-white text-xs font-bold uppercase tracking-widest border border-white px-4 py-2 rounded-full">Shop Shoes</span>
+                <Link to="/shop?category=Luxury%20Shoes" className="w-full aspect-[4/5] rounded-3xl overflow-hidden shadow-xl group relative block">
+                  <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500">
+                    <span className="text-white text-xs font-bold uppercase tracking-widest bg-white/20 border border-white/40 px-5 py-2.5 rounded-full backdrop-blur-md transform scale-90 group-hover:scale-100 transition-transform duration-500 shadow-xl">Luxury Shoes</span>
                   </div>
-                  <img src="https://images.pexels.com/photos/1159670/pexels-photo-1159670.jpeg?auto=compress&cs=tinysrgb&w=800" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="Shoes" />
-                </div>
-                <div className="w-full aspect-square rounded-3xl overflow-hidden shadow-xl group">
-                  <img src="https://images.pexels.com/photos/1457801/pexels-photo-1457801.jpeg?auto=compress&cs=tinysrgb&w=800" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="Jewelry" />
-                </div>
+                  <img src="/shoe6.jpg" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="Shoes" />
+                </Link>
+                <Link to="/shop?category=Fine%20Jewelry" className="w-full aspect-square rounded-3xl overflow-hidden shadow-xl group relative block">
+                  <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500">
+                    <span className="text-white text-xs font-bold uppercase tracking-widest bg-white/20 border border-white/40 px-5 py-2.5 rounded-full backdrop-blur-md transform scale-90 group-hover:scale-100 transition-transform duration-500 shadow-xl">Fine Jewelry</span>
+                  </div>
+                  <img src="/trendy-jewelry.jpg" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="Jewelry" />
+                </Link>
               </div>
 
             </div>
@@ -235,29 +241,29 @@ export function Categories() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
             {[
-              {name: 'Designer Bags', image: 'https://images.pexels.com/photos/904350/pexels-photo-904350.jpeg?auto=compress&cs=tinysrgb&w=800', desc: 'Crafted to perfection'},
-              {name: 'Luxury Shoes', image: 'https://images.pexels.com/photos/1159670/pexels-photo-1159670.jpeg?auto=compress&cs=tinysrgb&w=800', desc: 'Step into elegance'},
-              {name: 'Fine Jewelry', image: 'https://images.pexels.com/photos/1457801/pexels-photo-1457801.jpeg?auto=compress&cs=tinysrgb&w=800', desc: 'Timeless masterpieces'},
+              {name: 'Designer Bags', image: '/images/brands/hd/card-prada.jpg', desc: 'Crafted to perfection'},
+              {name: 'Luxury Shoes', image: '/shoe6.jpg', desc: 'Step into elegance'},
+              {name: 'Fine Jewelry', image: '/trendy-jewelry.jpg', desc: 'Timeless masterpieces'},
               {name: 'Outerwear', image: 'https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=800', desc: 'Embrace the season'},
               {name: 'Knitwear', image: '/knit1.jpg', desc: 'Cozy & stylish'},
               {name: 'Watch Collection', image: 'https://images.pexels.com/photos/277390/pexels-photo-277390.jpeg?auto=compress&cs=tinysrgb&w=800', desc: 'Precision & style'},
             ].map((cat, index) => (
               <Link to={`/shop?category=${cat.name}`} key={index} className="group flex flex-col gap-4">
-                <div className="w-full aspect-[4/3] rounded-[32px] overflow-hidden shadow-[0_20px_40px_rgba(0,0,0,0.06)] relative bg-[#F8F8F8] dark:bg-[#1a1a1a]">
-                  <img src={cat.image} alt={cat.name} className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-[2s] group-hover:scale-105" />
+                <div className="w-full aspect-[16/9] rounded-[28px] overflow-hidden shadow-[0_20px_40px_rgba(0,0,0,0.06)] relative bg-[#F8F8F8] dark:bg-[#1a1a1a]">
+                  <img src={cat.image} alt={cat.name} className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-[1.8s] group-hover:scale-105" />
                   <div className="absolute inset-0 bg-black/5 group-hover:bg-black/20 transition-colors duration-500 z-10"></div>
                   
                   {/* Hover Glass Button */}
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20">
-                    <span className="bg-white/95 text-[#111111] text-[10px] font-bold uppercase tracking-[0.2em] px-8 py-4 rounded-full shadow-2xl transform translate-y-8 group-hover:translate-y-0 transition-all duration-500">
+                    <span className="bg-white/95 text-[#111111] text-[10px] font-bold uppercase tracking-[0.2em] px-7 py-3 rounded-full shadow-2xl transform translate-y-6 group-hover:translate-y-0 transition-all duration-500">
                       Explore Collection
                     </span>
                   </div>
                 </div>
-                <div className="flex flex-col items-center text-center mt-4">
-                  <h3 className="text-xl lg:text-2xl font-serif font-black text-[#111111] dark:text-white mb-2 group-hover:text-[#E63946] transition-colors">{cat.name}</h3>
+                <div className="flex flex-col items-center text-center mt-3">
+                  <h3 className="text-xl lg:text-2xl font-serif font-black text-[#111111] dark:text-white mb-1 group-hover:text-[#E63946] transition-colors">{cat.name}</h3>
                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400">{cat.desc}</p>
                 </div>
               </Link>
@@ -451,17 +457,17 @@ export function Categories() {
         </section>
 
         {/* 9. Newsletter Section */}
-        <section className="mt-20 bg-slate-50 dark:bg-[#111] rounded-3xl p-8 md:p-12 flex flex-col md:flex-row items-center gap-12 animate-section">
+        <section className="mt-16 bg-slate-50 dark:bg-[#111] rounded-[28px] p-6 md:p-8 flex flex-col md:flex-row items-center gap-8 md:gap-10 animate-section shadow-sm border border-slate-100 dark:border-white/5">
           <div className="flex-1">
-            <h2 className="text-3xl font-serif font-black tracking-tight mb-4">Join The Club</h2>
-            <p className="text-slate-500 text-sm mb-8 max-w-md">Subscribe to receive early access to new arrivals, exclusive promotions, and editorial content.</p>
+            <h2 className="text-2xl md:text-3xl font-serif font-black tracking-tight mb-2 text-[#111111] dark:text-white">Join The Club</h2>
+            <p className="text-slate-500 text-xs md:text-sm mb-6 max-w-md">Subscribe to receive early access to new arrivals, exclusive promotions, and editorial content.</p>
             <form className="flex gap-2 max-w-md" onSubmit={(e) => e.preventDefault()}>
               <div className="relative flex-1">
                 <Mail size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input 
                   type="email" 
                   placeholder="Your email address" 
-                  className="w-full bg-white dark:bg-black border border-black/10 dark:border-white/10 rounded-full py-3 pl-12 pr-4 text-sm outline-none focus:border-black dark:focus:border-white transition-colors"
+                  className="w-full bg-white dark:bg-black border border-black/10 dark:border-white/10 rounded-full py-2.5 pl-12 pr-4 text-xs md:text-sm outline-none focus:border-black dark:focus:border-white transition-colors"
                 />
               </div>
               <button className="bg-black dark:bg-white text-white dark:text-black px-6 rounded-full text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-opacity">
@@ -469,8 +475,8 @@ export function Categories() {
               </button>
             </form>
           </div>
-          <div className="hidden md:block w-1/3 aspect-square rounded-2xl overflow-hidden relative">
-            <img src="https://images.unsplash.com/photo-1509319117193-57bab727e09d?w=800&q=80" className="w-full h-full object-cover" />
+          <div className="w-full md:w-5/12 h-44 md:h-52 rounded-2xl overflow-hidden relative shadow-md group flex-shrink-0">
+            <img src="/join_club_banner.jpg" alt="Join The Club" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
           </div>
         </section>
 

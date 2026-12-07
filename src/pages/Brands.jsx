@@ -419,27 +419,27 @@ export function Brands() {
             </div>
           </div>
 
-          {/* Right Section: 3-Panel Visuals extending flush to the right edge with reduced sleek height */}
-          <div className="w-full lg:flex-1 grid grid-cols-3 gap-1.5 sm:gap-2.5 h-[180px] sm:h-[210px] md:h-[230px] lg:h-[250px] mr-0 pr-0">
-            {/* Panel 1: Exact Gucci Bag */}
-            <div className="overflow-hidden bg-white h-full">
+          {/* Right Section: 3-Panel Visuals extending flush to the right edge with elegant editorial height */}
+          <div className="w-full lg:flex-1 grid grid-cols-3 gap-1.5 sm:gap-2.5 h-[280px] sm:h-[340px] md:h-[380px] lg:h-[410px] mr-0 pr-0">
+            {/* Panel 1: First Photo (gucci-model-new.jpg) */}
+            <div className="overflow-hidden bg-neutral-100 h-full">
               <img 
-                src="/images/brands/hd/gucci-bag-exact.jpg" 
-                alt="Gucci Leather Craft" 
+                src="/images/brands/hd/gucci-model-new.jpg" 
+                alt="Gucci Fashion Editorial" 
+                className="w-full h-full object-cover object-top sm:object-center transition-transform duration-700 hover:scale-105"
+              />
+            </div>
+
+            {/* Panel 2: Second Photo (gucci2.jpg) */}
+            <div className="overflow-hidden bg-neutral-100 h-full">
+              <img 
+                src="/images/brands/hd/gucci2.jpg" 
+                alt="Gucci Luxury Collection" 
                 className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105"
               />
             </div>
 
-            {/* Panel 2: Exact Seated Model in Sunlight */}
-            <div className="overflow-hidden bg-white h-full">
-              <img 
-                src="/images/brands/hd/gucci-model-exact.jpg" 
-                alt="Gucci Fashion Model" 
-                className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
-              />
-            </div>
-
-            {/* Panel 3: Pure White Minimalist Typography Panel flush to right edge */}
+            {/* Panel 3: Gucci Bold Minimalist Typography Panel */}
             <div className="bg-white border border-neutral-200/80 h-full flex flex-col items-center justify-center text-center p-3 sm:p-5 select-none shadow-sm">
               <span className="font-serif tracking-[0.42em] text-xs sm:text-sm md:text-base font-normal text-neutral-900 uppercase pl-1.5">
                 GUCCI
@@ -460,53 +460,53 @@ export function Brands() {
         <div className="max-w-[1300px] mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-0">
           {/* 1. Authentic Products */}
-          <div className="flex flex-col items-center text-center px-4 sm:px-6">
-            <div className="mb-2.5 text-neutral-900">
+          <div className="group flex flex-col items-center text-center px-4 sm:px-6 cursor-pointer transition-all duration-300">
+            <div className="mb-2.5 text-neutral-900 group-hover:text-red-600 group-hover:scale-110 transition-all duration-300">
               <Truck size={28} strokeWidth={1.3} />
             </div>
-            <h4 className="text-xs sm:text-sm font-semibold text-neutral-900 mb-1 font-sans">
+            <h4 className="text-xs sm:text-sm font-semibold text-neutral-900 group-hover:text-red-600 mb-1 font-sans transition-colors duration-300">
               Authentic Products
             </h4>
-            <p className="text-[11px] sm:text-xs text-neutral-500 font-sans">
+            <p className="text-[11px] sm:text-xs text-neutral-500 group-hover:text-red-500/90 font-sans transition-colors duration-300">
               100% genuine guarantee
             </p>
           </div>
 
           {/* 2. Global Selection */}
-          <div className="flex flex-col items-center text-center px-4 sm:px-6 md:border-l border-neutral-200">
-            <div className="mb-2.5 text-neutral-900">
+          <div className="group flex flex-col items-center text-center px-4 sm:px-6 md:border-l border-neutral-200 cursor-pointer transition-all duration-300">
+            <div className="mb-2.5 text-neutral-900 group-hover:text-red-600 group-hover:scale-110 transition-all duration-300">
               <Globe size={28} strokeWidth={1.3} />
             </div>
-            <h4 className="text-xs sm:text-sm font-semibold text-neutral-900 mb-1 font-sans">
+            <h4 className="text-xs sm:text-sm font-semibold text-neutral-900 group-hover:text-red-600 mb-1 font-sans transition-colors duration-300">
               Global Selection
             </h4>
-            <p className="text-[11px] sm:text-xs text-neutral-500 font-sans">
+            <p className="text-[11px] sm:text-xs text-neutral-500 group-hover:text-red-500/90 font-sans transition-colors duration-300">
               Top international brands
             </p>
           </div>
 
           {/* 3. Curated Collections */}
-          <div className="flex flex-col items-center text-center px-4 sm:px-6 md:border-l border-neutral-200">
-            <div className="mb-2.5 text-neutral-900">
+          <div className="group flex flex-col items-center text-center px-4 sm:px-6 md:border-l border-neutral-200 cursor-pointer transition-all duration-300">
+            <div className="mb-2.5 text-neutral-900 group-hover:text-red-600 group-hover:scale-110 transition-all duration-300">
               <Package size={28} strokeWidth={1.3} />
             </div>
-            <h4 className="text-xs sm:text-sm font-semibold text-neutral-900 mb-1 font-sans">
+            <h4 className="text-xs sm:text-sm font-semibold text-neutral-900 group-hover:text-red-600 mb-1 font-sans transition-colors duration-300">
               Curated Collections
             </h4>
-            <p className="text-[11px] sm:text-xs text-neutral-500 font-sans">
+            <p className="text-[11px] sm:text-xs text-neutral-500 group-hover:text-red-500/90 font-sans transition-colors duration-300">
               Only the best for you
             </p>
           </div>
 
           {/* 4. Trusted Shopping */}
-          <div className="flex flex-col items-center text-center px-4 sm:px-6 md:border-l border-neutral-200">
-            <div className="mb-2.5 text-neutral-900">
+          <div className="group flex flex-col items-center text-center px-4 sm:px-6 md:border-l border-neutral-200 cursor-pointer transition-all duration-300">
+            <div className="mb-2.5 text-neutral-900 group-hover:text-red-600 group-hover:scale-110 transition-all duration-300">
               <ShieldCheck size={28} strokeWidth={1.3} />
             </div>
-            <h4 className="text-xs sm:text-sm font-semibold text-neutral-900 mb-1 font-sans">
+            <h4 className="text-xs sm:text-sm font-semibold text-neutral-900 group-hover:text-red-600 mb-1 font-sans transition-colors duration-300">
               Trusted Shopping
             </h4>
-            <p className="text-[11px] sm:text-xs text-neutral-500 font-sans">
+            <p className="text-[11px] sm:text-xs text-neutral-500 group-hover:text-red-500/90 font-sans transition-colors duration-300">
               Secure & seamless
             </p>
           </div>
@@ -516,17 +516,20 @@ export function Brands() {
 
 
 
-      {/* 6. STAY IN THE LOOP NEWSLETTER BANNER (MATCHING TARGET SCREENSHOT) */}
-      <section 
-        className="w-full relative overflow-hidden bg-cover bg-center border-t border-neutral-200/80"
-        style={{ backgroundImage: "url('/images/brands/hd/newsletter-banner-exact.jpg')" }}
-      >
-        {/* Soft mobile readability overlay */}
-        <div className="absolute inset-0 bg-white/40 lg:bg-transparent pointer-events-none"></div>
-
-        <div className="relative max-w-[1440px] mx-auto min-h-[280px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[380px] flex items-center justify-between px-4 sm:px-8 lg:px-12 py-10 md:py-12">
-          {/* Left Spacer so the Model on the background image is cleanly visible */}
-          <div className="hidden lg:block lg:w-[28%] xl:w-[30%] flex-shrink-0"></div>
+      {/* 6. STAY IN THE LOOP NEWSLETTER BANNER (WITH CAMPAIGN VIDEO) */}
+      <section className="w-full relative overflow-hidden bg-[#faf9f6] border-t border-neutral-200/80">
+        <div className="relative max-w-[1440px] mx-auto min-h-[280px] sm:min-h-[320px] md:min-h-[350px] lg:min-h-[380px] flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-10 px-4 sm:px-8 lg:px-12 py-6 md:py-8">
+          {/* Left Side: Campaign Video Card (Sleek Compact Height) */}
+          <div className="w-full sm:w-[230px] md:w-[250px] lg:w-[260px] h-[280px] sm:h-[310px] md:h-[340px] lg:h-[360px] rounded-xl overflow-hidden shadow-md relative flex-shrink-0 bg-black border border-neutral-200/80">
+            <video 
+              src="/video%20home/eco_era_fashion.mp4" 
+              autoPlay 
+              loop 
+              muted 
+              playsInline 
+              className="w-full h-full object-cover select-none"
+            />
+          </div>
 
           {/* Center Form Content */}
           <div className="w-full lg:flex-1 flex flex-col items-center text-center px-2 sm:px-6 z-10">

@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Play, X } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -14,6 +15,23 @@ export function Home() {
   const container = useRef();
   const horizontalSection = useRef();
   const horizontalWrapper = useRef();
+  const [isFilmOpen, setIsFilmOpen] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsFilmOpen(false);
+    };
+    if (isFilmOpen) {
+      document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', handleKeyDown);
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFilmOpen]);
 
   useGSAP(() => {
     // Hero GSAP Animations (Pop-up & Reveal)
@@ -128,8 +146,12 @@ export function Home() {
              <Link to="/shop" className="px-8 py-4 bg-white text-black text-xs font-bold uppercase tracking-widest hover:bg-slate-200 transition-colors">
                Explore Collection
              </Link>
-             <button className="px-8 py-4 border border-white/30 text-white text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-colors backdrop-blur-sm">
-               Watch Film
+             <button 
+               onClick={() => setIsFilmOpen(true)}
+               className="px-8 py-4 border border-white/30 text-white text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all backdrop-blur-sm flex items-center gap-2 group cursor-pointer"
+             >
+               <Play size={13} className="fill-current group-hover:scale-110 transition-transform" />
+               <span>Watch Film</span>
              </button>
           </div>
         </div>
@@ -374,6 +396,63 @@ export function Home() {
       <Features />
       <WardrobeOutfits />
       <BrandCarousel />
+
+      {/* Cinematic Fashion Film Modal */}
+      {isFilmOpen && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-xl p-4 sm:p-6"
+          onClick={() => setIsFilmOpen(false)}
+        >
+          {/* Modal Container */}
+          <div 
+            className="relative w-full max-w-[420px] flex flex-col items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header: Title Badge & Close Button */}
+            <div className="w-full flex items-center justify-between pb-3 px-1 text-white select-none">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span className="text-[10px] tracking-[0.25em] uppercase font-sans font-bold text-white/90">
+                  THE ECO ERA • CAMPAIGN FILM '26
+                </span>
+              </div>
+              <button 
+                onClick={() => setIsFilmOpen(false)}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Close film"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Video Player Card */}
+            <div className="relative w-full aspect-[9/16] max-h-[76vh] rounded-2xl overflow-hidden bg-black shadow-2xl border border-white/20">
+              <video 
+                src="/video%20home/eco_era_fashion.mp4" 
+                autoPlay 
+                loop 
+                playsInline 
+                controls
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            {/* Bottom Caption & Shop CTA */}
+            <div className="w-full flex items-center justify-between pt-3.5 px-1">
+              <p className="text-[11px] font-sans text-neutral-300 max-w-[240px] leading-tight">
+                Dressed to express, not impress. Timeless style that reflects your values.
+              </p>
+              <Link 
+                to="/shop" 
+                onClick={() => setIsFilmOpen(false)}
+                className="bg-white text-black hover:bg-neutral-200 text-[10px] font-bold tracking-widest uppercase px-4 py-2 rounded-full shadow-lg transition-colors"
+              >
+                Shop Now
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,0 +1,56 @@
+/* Model360Viewer Component Styles */
+
+.model-360-viewer-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  cursor: grab;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.model-360-viewer-container.is-dragging {
+  cursor: grabbing !important;
+}
+
+.model-360-viewer-container.single-frame {
+  cursor: default;
+}
+
+.model-360-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  display: block;
+}
+
+.model-360-frame-image {
+  width: auto;
+  height: 98%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform: translateZ(0);
+}
+
+.model-360-hint-badge {
+  pointer-events: none;
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.model-360-hint-badge.faded {
+  opacity: 0;
+  transform: translateY(6px);
+}

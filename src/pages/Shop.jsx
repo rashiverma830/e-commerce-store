@@ -5,9 +5,33 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { products } from '../data/products';
 import HeroImage from '../assets/hero_uploaded.jpg';
+import { useCart } from '../hooks/useCart';
+
+const COLOR_NAMES = {
+  '#000000': 'Onyx Black',
+  '#ffffff': 'Ivory White',
+  '#d2b48c': 'Sand Beige / Camel',
+  '#704226': 'Rich Brown',
+  '#6b4226': 'Rich Brown',
+  '#166534': 'Forest Green',
+  '#15803d': 'Emerald Green',
+  '#ff0000': 'Crimson Red',
+  '#dc2626': 'Crimson Red',
+  '#ffff00': 'Vibrant Yellow',
+  '#facc15': 'Vibrant Yellow',
+  '#e89cae': 'Blush Pink',
+  '#2563eb': 'Royal Blue',
+  '#1d4ed8': 'Royal Blue',
+};
+
+const getColorLabel = (c) => {
+  if (!c) return '';
+  return COLOR_NAMES[c.toLowerCase()] || c;
+};
 
 export function Shop() {
   const container = useRef();
+  const { addToCart } = useCart();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('search')?.toLowerCase() || '';
   const [activeSort, setActiveSort] = useState('Newest');
@@ -17,10 +41,17 @@ export function Shop() {
   const [loading, setLoading] = useState(false);
   const [likedItems, setLikedItems] = useState([]);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
+  const [selectedProductColors, setSelectedProductColors] = useState({});
 
-  const toggleLike = (e, id) => {
-    e.preventDefault();
-    setLikedItems(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
+  const handleProductColorSelect = (productId, colorHex, e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    setSelectedProductColors(prev => ({
+      ...prev,
+      [productId]: colorHex
+    }));
   };
 
   const openQuickView = (e, product) => {
@@ -87,14 +118,19 @@ export function Shop() {
     }, 800);
   };
 
-  // Filter products based on activeCategory and search query
+  // Filter products based on activeCategory, activeColor, and search query
   const filteredProducts = products.filter(p => {
     if (searchQuery) {
       const match = p.name.toLowerCase().includes(searchQuery) || p.category.toLowerCase().includes(searchQuery);
       if (!match) return false;
     }
-    if (activeCategory === 'All Pieces' && p.category === 'Outerwear') return false;
     if (activeCategory !== 'All Pieces' && p.category !== activeCategory) return false;
+    if (activeColor) {
+      // If product has colors, check if it includes activeColor
+      if (p.colors && p.colors.length > 0) {
+        if (!p.colors.includes(activeColor)) return false;
+      }
+    }
     return true;
   });
 
@@ -164,21 +200,38 @@ export function Shop() {
 
             {/* Color Filter */}
             <div className="mb-12 group">
-              <h3 className="text-xs font-bold uppercase tracking-[0.3em] mb-6 flex items-center gap-4">
-                Color
-                <div className="flex-1 h-[1px] bg-black/10 dark:bg-white/10 group-hover:bg-black/30 transition-colors" />
-              </h3>
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-xs font-bold uppercase tracking-[0.3em] flex items-center gap-4 flex-1">
+                  Color
+                  <div className="flex-1 h-[1px] bg-black/10 dark:bg-white/10 group-hover:bg-black/30 transition-colors" />
+                </h3>
+                {activeColor && (
+                  <button 
+                    onClick={() => setActiveColor(null)} 
+                    className="text-[10px] uppercase font-bold tracking-widest text-slate-400 hover:text-black dark:hover:text-white transition-colors ml-2"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
               <div className="flex gap-3 flex-wrap">
-                {['#000000', '#ffffff', '#8b7355', '#4a5568', '#f6e0b5'].map((color, i) => (
+                {[
+                  { hex: '#000000', label: 'Black' },
+                  { hex: '#ffffff', label: 'White' },
+                  { hex: '#d2b48c', label: 'Sand Beige / Camel' },
+                  { hex: '#8b7355', label: 'Mocha' },
+                  { hex: '#4a5568', label: 'Slate' }
+                ].map((item, i) => (
                   <button 
                     key={i} 
-                    onClick={() => setActiveColor(color)}
-                    className={`w-10 h-10 rounded-full border border-black/10 dark:border-white/10 shadow-sm hover:shadow-md hover:scale-110 transition-all duration-300 relative group/color ${activeColor === color ? 'scale-110' : ''}`} 
-                    style={{ backgroundColor: color }} 
-                    aria-label="Color filter"
+                    onClick={() => setActiveColor(activeColor === item.hex ? null : item.hex)}
+                    className={`w-9 h-9 rounded-full border border-black/15 dark:border-white/20 shadow-sm hover:shadow-md hover:scale-110 transition-all duration-300 relative group/color ${activeColor === item.hex ? 'scale-110' : ''}`} 
+                    style={{ backgroundColor: item.hex }} 
+                    aria-label={`Filter by ${item.label}`}
+                    title={item.label}
                   >
                     {/* Ring indicator on hover or active */}
-                    <div className={`absolute inset-[-4px] rounded-full border transition-colors duration-300 ${activeColor === color ? 'border-black/50 dark:border-white/50' : 'border-black/0 group-hover/color:border-black/30 dark:group-hover/color:border-white/30'}`} />
+                    <div className={`absolute inset-[-4px] rounded-full border transition-colors duration-300 ${activeColor === item.hex ? 'border-black dark:border-white' : 'border-transparent group-hover/color:border-black/30 dark:group-hover/color:border-white/30'}`} />
                   </button>
                 ))}
               </div>
@@ -229,53 +282,93 @@ export function Shop() {
 
           {/* Grid - Keyed by activeCategory to re-trigger animations */}
           <div key={activeCategory} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-12">
-            {filteredProducts.slice(0, visibleCount).map((item) => (
-              <div key={item._id} className="product-card group relative">
-                {/* Image Wrapper */}
-                <Link to={`/product/${item._id}`} className="block relative aspect-[3/4] bg-slate-100 dark:bg-slate-900 rounded-2xl overflow-hidden">
-                  <img src={item.img1} alt={item.name} className={`absolute inset-0 w-full h-full transition-all duration-700 opacity-100 group-hover:opacity-0 ${item.imageFit || 'object-cover'} ${item.imagePosition || 'object-center'}`} />
-                  
-                  {/* Pose change simulated with scale and origin-top so it zooms into the model's face/upper dress perfectly */}
-                  <img src={item.img2} alt={`${item.name} Hover`} className={`absolute inset-0 w-full h-full origin-top transition-all duration-700 opacity-0 group-hover:opacity-100 scale-125 ${item.imageFit || 'object-cover'} ${item.imagePosition || 'object-center'}`} />
-                  
-                  {/* Badges */}
-                  <div className="absolute top-4 left-4 flex flex-col gap-2 z-10">
-                    {item.price > 1000 && <span className="bg-black text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded-full">Premium</span>}
-                  </div>
-                </Link>
+            {filteredProducts.slice(0, visibleCount).map((item) => {
+              const currentColor = selectedProductColors[item._id] || (item.colors ? item.colors[0] : null);
+              const displayImg1 = (item.colorImages && currentColor && item.colorImages[currentColor]) ? item.colorImages[currentColor] : item.img1;
+              const displayImg2 = (item.colorImages && currentColor && item.colorImages[currentColor]) ? item.colorImages[currentColor] : item.img2;
 
-                {/* Overlay for Floating Actions */}
-                <div className="absolute top-0 left-0 w-full aspect-[3/4] pointer-events-none p-4 flex flex-col justify-between z-20">
-                   {/* Top area for icons */}
-                   <div className="flex justify-end">
-                      <div className="flex flex-col gap-3 translate-x-4 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300 pointer-events-auto">
-                        <button onClick={(e) => toggleLike(e, item._id)} className="w-11 h-11 bg-white/95 backdrop-blur-md flex items-center justify-center rounded-full shadow-md hover:bg-black hover:text-white transition-colors text-black">
-                          <Heart size={18} strokeWidth={1.5} fill={likedItems.includes(item._id) ? "#ef4444" : "none"} color={likedItems.includes(item._id) ? "#ef4444" : "currentColor"} className="transition-colors duration-300" />
-                        </button>
-                        <button onClick={(e) => openQuickView(e, item)} className="w-11 h-11 bg-white/95 backdrop-blur-md flex items-center justify-center rounded-full shadow-md hover:bg-black hover:text-white transition-colors text-black">
-                          <Search size={18} strokeWidth={1.5} />
-                        </button>
-                      </div>
-                   </div>
-                   
-                   {/* Bottom area for Quick Add */}
-                   <div className="translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 pointer-events-auto">
-                     <button className="w-full py-4 bg-[#fcfcfc] text-black font-bold text-[11px] uppercase tracking-widest rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:bg-black hover:text-white transition-colors flex items-center justify-center gap-2">
-                       <Plus size={16} strokeWidth={2} /> QUICK ADD
-                     </button>
-                   </div>
-                </div>
+              return (
+                <div key={item._id} className="product-card group relative">
+                  {/* Image Wrapper */}
+                  <Link to={`/product/${item._id}`} className="block relative aspect-[3/4] bg-slate-100 dark:bg-slate-900 rounded-2xl overflow-hidden">
+                    <img 
+                      key={displayImg1}
+                      src={displayImg1} 
+                      alt={item.name} 
+                      className={`absolute inset-0 w-full h-full transition-all duration-700 opacity-100 group-hover:opacity-0 ${item.imageFit || 'object-cover'} ${item.imagePosition || 'object-center'}`} 
+                    />
+                    
+                    {/* Pose change / secondary image on hover */}
+                    <img 
+                      key={`${displayImg2}-hover`}
+                      src={displayImg2} 
+                      alt={`${item.name} Hover`} 
+                      className={`absolute inset-0 w-full h-full origin-top transition-all duration-700 opacity-0 group-hover:opacity-100 scale-125 ${item.imageFit || 'object-cover'} ${item.imagePosition || 'object-center'}`} 
+                    />
+                    
+                    {/* Badges */}
+                    <div className="absolute top-4 left-4 flex flex-col gap-2 z-10">
+                      {item.price > 1000 && <span className="bg-black text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded-full">Premium</span>}
+                    </div>
+                  </Link>
 
-                {/* Info */}
-                <div className="pt-6 relative z-10">
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-serif text-xl">{item.name}</h3>
-                    <span className="font-sans font-medium">${item.price}</span>
+                  {/* Overlay for Floating Actions */}
+                  <div className="absolute top-0 left-0 w-full aspect-[3/4] pointer-events-none p-4 flex flex-col justify-between z-20">
+                     {/* Top area for icons */}
+                     <div className="flex justify-end">
+                        <div className="flex flex-col gap-3 translate-x-4 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300 pointer-events-auto">
+                          <button onClick={(e) => toggleLike(e, item._id)} className="w-11 h-11 bg-white/95 backdrop-blur-md flex items-center justify-center rounded-full shadow-md hover:bg-black hover:text-white transition-colors text-black">
+                            <Heart size={18} strokeWidth={1.5} fill={likedItems.includes(item._id) ? "#ef4444" : "none"} color={likedItems.includes(item._id) ? "#ef4444" : "currentColor"} className="transition-colors duration-300" />
+                          </button>
+                          <button onClick={(e) => openQuickView(e, item)} className="w-11 h-11 bg-white/95 backdrop-blur-md flex items-center justify-center rounded-full shadow-md hover:bg-black hover:text-white transition-colors text-black">
+                            <Search size={18} strokeWidth={1.5} />
+                          </button>
+                        </div>
+                     </div>
+                     
+                     {/* Bottom area for Quick Add */}
+                     <div className="translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 pointer-events-auto">
+                       <button onClick={() => addToCart({ id: item._id, _id: item._id, name: item.name, title: item.name, price: item.price, image: displayImg1, img: displayImg1, selectedColor: currentColor, category: item.category })} className="w-full py-4 bg-[#fcfcfc] text-black font-bold text-[11px] uppercase tracking-widest rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:bg-black hover:text-white transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                         <Plus size={16} strokeWidth={2} /> QUICK ADD
+                       </button>
+                     </div>
                   </div>
-                  <p className="text-xs font-bold tracking-[0.2em] uppercase text-slate-500">{item.category}</p>
+
+                  {/* Info & Interactive Color Swatches */}
+                  <div className="pt-6 relative z-10">
+                    <div className="flex justify-between items-start mb-1">
+                      <h3 className="font-serif text-xl">{item.name}</h3>
+                      <span className="font-sans font-medium">${item.price}</span>
+                    </div>
+                    <div className="flex justify-between items-center mt-2">
+                      <p className="text-xs font-bold tracking-[0.2em] uppercase text-slate-500">{item.category}</p>
+                      
+                      {/* Product interactive color swatches */}
+                      {item.colors && item.colors.length > 0 && (
+                        <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                          {item.colors.map((c) => {
+                            const isSelected = currentColor === c;
+                            const colorTitle = getColorLabel(c);
+                            return (
+                              <button
+                                key={c}
+                                onClick={(e) => handleProductColorSelect(item._id, c, e)}
+                                title={colorTitle}
+                                aria-label={`Select ${colorTitle}`}
+                                className={`w-4 h-4 rounded-full border border-black/20 dark:border-white/20 transition-all duration-200 cursor-pointer relative ${
+                                  isSelected ? 'scale-125 ring-2 ring-black dark:ring-white ring-offset-1' : 'hover:scale-110 opacity-70 hover:opacity-100'
+                                }`}
+                                style={{ backgroundColor: c }}
+                              />
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           
           {/* Load More Logic */}
@@ -312,29 +405,86 @@ export function Shop() {
              
              {/* Image Side */}
              <div className="w-full md:w-1/2 aspect-[4/5] md:aspect-auto relative bg-slate-100 dark:bg-slate-900">
-                <img src={quickViewProduct.img1} className="absolute inset-0 w-full h-full object-cover" alt={quickViewProduct.name} />
+                {(() => {
+                  const qvColor = selectedProductColors[quickViewProduct._id] || (quickViewProduct.colors ? quickViewProduct.colors[0] : null);
+                  const qvImg = (quickViewProduct.colorImages && qvColor && quickViewProduct.colorImages[qvColor]) ? quickViewProduct.colorImages[qvColor] : quickViewProduct.img1;
+                  return (
+                    <img 
+                      key={qvImg} 
+                      src={qvImg} 
+                      className="absolute inset-0 w-full h-full object-contain object-center transition-opacity duration-300" 
+                      alt={quickViewProduct.name} 
+                    />
+                  );
+                })()}
              </div>
              
              {/* Content Side */}
              <div className="p-8 md:p-12 w-full md:w-1/2 flex flex-col justify-center overflow-y-auto">
                 <p className="text-xs font-bold tracking-widest uppercase text-slate-500 mb-2">{quickViewProduct.category}</p>
                 <h2 className="text-3xl md:text-5xl font-serif mb-4 text-black dark:text-white leading-tight">{quickViewProduct.name}</h2>
-                <p className="text-xl font-sans font-medium mb-8 text-black dark:text-white">${quickViewProduct.price}</p>
+                <p className="text-xl font-sans font-medium mb-6 text-black dark:text-white">${quickViewProduct.price}</p>
                 
-                <p className="text-sm text-slate-500 dark:text-slate-400 mb-10 leading-relaxed font-light">
-                  Experience uncompromising luxury with this exquisite piece. Meticulously designed for the modern wardrobe, offering unparalleled elegance and sophistication.
+                {/* Quick View Color Swatches */}
+                {quickViewProduct.colors && quickViewProduct.colors.length > 0 && (
+                  <div className="mb-6">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 block mb-3">
+                      Color: <strong className="text-black dark:text-white capitalize">
+                        {getColorLabel(selectedProductColors[quickViewProduct._id] || quickViewProduct.colors[0])}
+                      </strong>
+                    </span>
+                    <div className="flex gap-3">
+                      {quickViewProduct.colors.map((c) => {
+                        const currentC = selectedProductColors[quickViewProduct._id] || quickViewProduct.colors[0];
+                        const isSelected = currentC === c;
+                        return (
+                          <button
+                            key={c}
+                            onClick={() => handleProductColorSelect(quickViewProduct._id, c)}
+                            className={`w-7 h-7 rounded-full border border-black/20 dark:border-white/20 transition-all duration-200 cursor-pointer ${
+                              isSelected ? 'scale-110 ring-2 ring-black dark:ring-white ring-offset-2' : 'hover:scale-105 opacity-80'
+                            }`}
+                            style={{ backgroundColor: c }}
+                            title={getColorLabel(c)}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+                
+                <p className="text-sm text-slate-500 dark:text-slate-400 mb-8 leading-relaxed font-light">
+                  {quickViewProduct.description || "Experience uncompromising luxury with this exquisite piece. Meticulously designed for the modern wardrobe, offering unparalleled elegance and sophistication."}
                 </p>
                 
                 <div className="flex gap-4 mb-8">
-                  <button className="flex-1 py-4 bg-black text-white dark:bg-white dark:text-black font-bold uppercase text-xs tracking-widest hover:scale-[1.02] transition-transform rounded-lg shadow-xl">
+                  <button 
+                    onClick={() => {
+                      const qvColor = selectedProductColors[quickViewProduct._id] || (quickViewProduct.colors ? quickViewProduct.colors[0] : null);
+                      const qvImg = (quickViewProduct.colorImages && qvColor && quickViewProduct.colorImages[qvColor]) ? quickViewProduct.colorImages[qvColor] : quickViewProduct.img1;
+                      addToCart({ 
+                        id: quickViewProduct._id, 
+                        _id: quickViewProduct._id, 
+                        name: quickViewProduct.name, 
+                        title: quickViewProduct.name, 
+                        price: quickViewProduct.price, 
+                        image: qvImg, 
+                        img: qvImg, 
+                        selectedColor: qvColor, 
+                        category: quickViewProduct.category 
+                      });
+                      setQuickViewProduct(null);
+                    }}
+                    className="flex-1 py-4 bg-black text-white dark:bg-white dark:text-black font-bold uppercase text-xs tracking-widest hover:scale-[1.02] transition-transform rounded-lg shadow-xl cursor-pointer"
+                  >
                     Add to Cart
                   </button>
-                  <button onClick={(e) => toggleLike(e, quickViewProduct._id)} className="w-14 h-14 flex items-center justify-center border border-black/10 dark:border-white/10 rounded-lg hover:border-black dark:hover:border-white transition-colors text-black dark:text-white shrink-0">
+                  <button onClick={(e) => toggleLike(e, quickViewProduct._id)} className="w-14 h-14 flex items-center justify-center border border-black/10 dark:border-white/10 rounded-lg hover:border-black dark:hover:border-white transition-colors text-black dark:text-white shrink-0 cursor-pointer">
                     <Heart size={22} fill={likedItems.includes(quickViewProduct._id) ? "#ef4444" : "none"} color={likedItems.includes(quickViewProduct._id) ? "#ef4444" : "currentColor"} className="transition-colors duration-300" />
                   </button>
                 </div>
                 
-                <div className="pt-8 border-t border-black/5 dark:border-white/5 text-center">
+                <div className="pt-6 border-t border-black/5 dark:border-white/5 text-center">
                   <Link to={`/product/${quickViewProduct._id}`} className="text-xs font-bold uppercase tracking-widest underline text-slate-500 hover:text-black dark:hover:text-white transition-colors" onClick={() => setQuickViewProduct(null)}>
                     View Full Details
                   </Link>

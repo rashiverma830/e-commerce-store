@@ -17,6 +17,8 @@ import { PaymentSuccess } from './pages/PaymentSuccess';
 import { PaymentFailed } from './pages/PaymentFailed';
 import { PrivacyPolicy, Terms, RefundPolicy, FAQ, About, Contact } from './pages/StaticPages';
 import { Brands } from './pages/Brands';
+import { StyleStudio } from './pages/StyleStudio';
+import { CreateModel } from './pages/CreateModel';
 import { useAuthStore } from './store/authStore';
 import { useCart } from './hooks/useCart';
 import { Toaster } from 'sonner';
@@ -73,6 +75,9 @@ export default function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/categories" element={<Categories />} />
           <Route path="/brands" element={<Brands />} />
+          <Route path="/style-studio" element={<StyleStudio />} />
+          <Route path="/trial" element={<StyleStudio />} />
+          <Route path="/create-model" element={<CreateModel />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/product/:id" element={<ProductDetails />} />
           <Route path="/login" element={<Login />} />
