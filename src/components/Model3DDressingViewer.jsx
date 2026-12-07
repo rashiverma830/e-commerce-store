@@ -68,6 +68,180 @@ function createFabricTexture(kind, hexColor) {
   return tex;
 }
 
+/**
+ * Generate a 512x512 UV-calibrated high-fashion face texture aligned to u=0.5 (front +Z after -PI/2 rotation)
+ */
+function createFaceTexture(isMale) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const baseSkin = isMale ? '#d49d7e' : '#e0ab92';
+  const shadowSkin = isMale ? '#ba8164' : '#c98e75';
+  const highlightSkin = isMale ? '#e2b296' : '#ecc0ab';
+
+  // Base skin fill
+  ctx.fillStyle = baseSkin;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Subtle facial highlight (forehead, nose bridge, cheekbones, chin)
+  const centerGlow = ctx.createRadialGradient(256, 255, 18, 256, 265, 125);
+  centerGlow.addColorStop(0, highlightSkin);
+  centerGlow.addColorStop(0.65, baseSkin);
+  centerGlow.addColorStop(1, shadowSkin);
+  ctx.fillStyle = centerGlow;
+  ctx.fillRect(140, 130, 232, 270);
+
+  // Hairline / top scalp shading
+  const scalpGrad = ctx.createLinearGradient(0, 0, 0, 165);
+  scalpGrad.addColorStop(0, '#1b1817');
+  scalpGrad.addColorStop(0.72, '#1b1817');
+  scalpGrad.addColorStop(1, 'rgba(27, 24, 23, 0)');
+  ctx.fillStyle = scalpGrad;
+  ctx.fillRect(0, 0, 512, 165);
+
+  // Soft cheek blush / contour
+  const drawCheek = (cx, cy) => {
+    const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 28);
+    g.addColorStop(0, isMale ? 'rgba(175, 108, 86, 0.22)' : 'rgba(206, 114, 104, 0.30)');
+    g.addColorStop(1, 'rgba(206, 114, 104, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  drawCheek(208, 285);
+  drawCheek(304, 285);
+
+  // Subtle jaw & jawline shadow (and light stubble tone for male)
+  const jawGrad = ctx.createLinearGradient(0, 355, 0, 440);
+  jawGrad.addColorStop(0, 'rgba(130, 88, 68, 0)');
+  jawGrad.addColorStop(0.6, isMale ? 'rgba(92, 68, 56, 0.22)' : 'rgba(155, 105, 88, 0.14)');
+  jawGrad.addColorStop(1, shadowSkin);
+  ctx.fillStyle = jawGrad;
+  ctx.fillRect(150, 355, 212, 95);
+
+  // Eyebrows
+  ctx.strokeStyle = '#231c19';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = isMale ? 5.5 : 3.8;
+  // Left brow
+  ctx.beginPath();
+  ctx.moveTo(212, 224);
+  ctx.quadraticCurveTo(228, isMale ? 216 : 212, 244, 221);
+  ctx.stroke();
+  // Right brow
+  ctx.beginPath();
+  ctx.moveTo(300, 224);
+  ctx.quadraticCurveTo(284, isMale ? 216 : 212, 268, 221);
+  ctx.stroke();
+
+  // Eye socket soft crease
+  ctx.strokeStyle = 'rgba(120, 74, 56, 0.35)';
+  ctx.lineWidth = 1.6;
+  [228, 284].forEach((ex) => {
+    ctx.beginPath();
+    ctx.ellipse(ex, 241, 14, 6, 0, Math.PI * 1.1, Math.PI * 1.9);
+    ctx.stroke();
+  });
+
+  // Eyes (Almond Sclera + Iris + Pupil + Catchlight + Lash line)
+  const drawEye = (ex, ey, isLeft) => {
+    // Sclera (almond)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(ex - 13, ey);
+    ctx.quadraticCurveTo(ex, ey - 8.5, ex + 13, ey);
+    ctx.quadraticCurveTo(ex, ey + 7.5, ex - 13, ey);
+    ctx.closePath();
+    ctx.fillStyle = '#f8f6f2';
+    ctx.fill();
+    ctx.clip();
+
+    // Iris
+    const irisGrad = ctx.createRadialGradient(ex, ey, 1.5, ex, ey, 6.2);
+    irisGrad.addColorStop(0, '#5a3d28');
+    irisGrad.addColorStop(0.75, '#3b2516');
+    irisGrad.addColorStop(1, '#1d120b');
+    ctx.fillStyle = irisGrad;
+    ctx.beginPath();
+    ctx.arc(ex, ey, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pupil
+    ctx.fillStyle = '#0c0a09';
+    ctx.beginPath();
+    ctx.arc(ex, ey, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Specular catchlight
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.beginPath();
+    ctx.arc(ex - 1.8, ey - 1.8, 1.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Upper lash / eyeliner
+    ctx.strokeStyle = '#181414';
+    ctx.lineWidth = isMale ? 2.2 : 2.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ex - 13.5, ey + 0.5);
+    ctx.quadraticCurveTo(ex, ey - 8.8, ex + 13.5, ey + 0.5);
+    if (!isMale) {
+      // Subtle editorial lash flick
+      const wingX = isLeft ? ex - 16 : ex + 16;
+      ctx.lineTo(wingX, ey - 1.5);
+    }
+    ctx.stroke();
+
+    // Soft lower lash contour
+    ctx.strokeStyle = 'rgba(65, 42, 34, 0.35)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(ex - 11, ey + 1.5);
+    ctx.quadraticCurveTo(ex, ey + 7.2, ex + 11, ey + 1.5);
+    ctx.stroke();
+  };
+
+  drawEye(228, 245, true);
+  drawEye(284, 245, false);
+
+  // Subtle nose bridge shading
+  ctx.strokeStyle = 'rgba(135, 86, 65, 0.25)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(249, 252);
+  ctx.lineTo(247, 290);
+  ctx.moveTo(263, 252);
+  ctx.lineTo(265, 290);
+  ctx.stroke();
+
+  // Philtrum & natural lip base tint
+  ctx.fillStyle = isMale ? '#b27060' : '#be6963';
+  ctx.beginPath();
+  ctx.moveTo(237, 336);
+  ctx.quadraticCurveTo(249, 329, 256, 332);
+  ctx.quadraticCurveTo(263, 329, 275, 336);
+  ctx.quadraticCurveTo(256, 348, 237, 336);
+  ctx.closePath();
+  ctx.fill();
+
+  // Lip parting line
+  ctx.strokeStyle = 'rgba(85, 36, 34, 0.55)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(238, 336.5);
+  ctx.quadraticCurveTo(256, 338, 274, 336.5);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 const TOP_STYLE_MAP = {
   'top-linen-sand': { color: '#cbbba0', kind: 'linen', sleeves: 'long', collar: 'shirt', buttons: true, pockets: true },
   'top-tee-sky': { color: '#8ab1d8', kind: 'cotton', sleeves: 'short', collar: 'crew', buttons: false, pockets: false },
@@ -334,30 +508,110 @@ export function Model3DDressingViewer({
       roughness: 0.6
     });
 
-    // 1. Head, Face Features & Hair
-    const head = new THREE.Mesh(new THREE.SphereGeometry(isMale ? 0.102 : 0.095, 32, 32), skinMat);
-    head.scale.set(0.88, 1.12, 0.94);
-    head.position.set(0, 1.57, 0.01);
-    head.castShadow = true;
-    avatarGroup.add(head);
+    // 1. Sculpted Head, Realistic Face Features & Layered Hair
+    const headRadius = isMale ? 0.102 : 0.095;
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 1.57, 0.01);
 
+    const faceTex = createFaceTexture(isMale);
+    const headMat = new THREE.MeshStandardMaterial({
+      map: faceTex,
+      roughness: 0.50,
+      metalness: 0.02
+    });
+    const head = new THREE.Mesh(new THREE.SphereGeometry(headRadius, 48, 48), headMat);
+    head.scale.set(0.88, 1.12, 0.94);
+    head.rotation.y = -Math.PI / 2; // Align UV center u=0.5 directly toward +Z camera
+    head.castShadow = true;
+    headGroup.add(head);
+
+    // 3D Sculpted Nose Bridge & Tip
+    const noseBridge = new THREE.Mesh(new THREE.CapsuleGeometry(0.0085, 0.026, 8, 14), skinMat);
+    noseBridge.position.set(0, -0.005, headRadius * 0.95);
+    noseBridge.rotation.x = -0.26;
+    noseBridge.castShadow = true;
+    headGroup.add(noseBridge);
+
+    const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 16, 16), skinMat);
+    noseTip.scale.set(1.15, 0.85, 1.0);
+    noseTip.position.set(0, -0.021, headRadius * 1.02);
+    headGroup.add(noseTip);
+
+    // 3D Sculpted Lips
+    const lipMat = new THREE.MeshStandardMaterial({
+      color: isMale ? '#b27060' : '#be6963',
+      roughness: isMale ? 0.58 : 0.42,
+      metalness: 0.04
+    });
+    const upperLip = new THREE.Mesh(new THREE.CapsuleGeometry(0.0052, 0.022, 8, 14), lipMat);
+    upperLip.rotation.z = Math.PI / 2;
+    upperLip.scale.set(1, 1, 0.72);
+    upperLip.position.set(0, -0.046, headRadius * 0.89);
+    headGroup.add(upperLip);
+
+    const lowerLip = new THREE.Mesh(new THREE.CapsuleGeometry(0.0058, 0.019, 8, 14), lipMat);
+    lowerLip.rotation.z = Math.PI / 2;
+    lowerLip.scale.set(1, 1, 0.78);
+    lowerLip.position.set(0, -0.053, headRadius * 0.875);
+    headGroup.add(lowerLip);
+
+    // Subtle 3D Glossy Eye Cornea Highlights
+    const corneaMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.18,
+      roughness: 0.04,
+      clearcoat: 1.0
+    });
+    [-0.029, 0.029].forEach((ex) => {
+      const cornea = new THREE.Mesh(new THREE.SphereGeometry(0.009, 14, 14), corneaMat);
+      cornea.scale.set(1.15, 0.85, 0.55);
+      cornea.position.set(ex, 0.012, headRadius * 0.905);
+      headGroup.add(cornea);
+    });
+
+    // 3D Sculpted Ears
+    [-1, 1].forEach((side) => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.014, 14, 14), skinMat);
+      ear.scale.set(0.42, 1.15, 0.65);
+      ear.position.set(side * headRadius * 0.87, -0.005, -0.004);
+      headGroup.add(ear);
+    });
+
+    // Sculpted Hair Crown & Framing Strands
     const hairCap = new THREE.Mesh(
-      new THREE.SphereGeometry(isMale ? 0.106 : 0.101, 32, 32, 0, Math.PI * 2, 0, Math.PI * 0.62),
+      new THREE.SphereGeometry(headRadius * 1.055, 36, 36, 0, Math.PI * 2, 0, Math.PI * 0.56),
       hairMat
     );
     hairCap.scale.set(0.92, 1.12, 0.98);
-    hairCap.position.set(0, 1.58, -0.005);
-    hairCap.rotation.x = -0.18;
-    avatarGroup.add(hairCap);
+    hairCap.position.set(0, 0.01, -0.008);
+    hairCap.rotation.x = -0.24;
+    headGroup.add(hairCap);
 
     if (!isMale) {
-      // Shoulder-length back hair volume for Female model
-      const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.086, 0.104, 0.24, 24), hairMat);
-      backHair.scale.set(1.02, 1, 0.68);
-      backHair.position.set(0, 1.47, -0.042);
+      // Shoulder-length back hair + face-framing side locks for Female model
+      const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.106, 0.25, 28), hairMat);
+      backHair.scale.set(1.04, 1, 0.68);
+      backHair.position.set(0, -0.10, -0.048);
       backHair.castShadow = true;
-      avatarGroup.add(backHair);
+      headGroup.add(backHair);
+
+      [-1, 1].forEach((side) => {
+        const sideLock = new THREE.Mesh(new THREE.CapsuleGeometry(0.020, 0.16, 10, 14), hairMat);
+        sideLock.position.set(side * 0.082, -0.055, -0.005);
+        sideLock.rotation.z = side * -0.10;
+        sideLock.castShadow = true;
+        headGroup.add(sideLock);
+      });
+    } else {
+      // Textured male top hair volume + side taper
+      const topWave = new THREE.Mesh(new THREE.SphereGeometry(0.068, 24, 20), hairMat);
+      topWave.scale.set(1.05, 0.55, 1.25);
+      topWave.position.set(0, 0.095, 0.006);
+      headGroup.add(topWave);
     }
+
+    avatarGroup.add(headGroup);
 
     // Neck
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.052, 0.12, 24), skinMat);
