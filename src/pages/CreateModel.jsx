@@ -192,7 +192,7 @@ export function CreateModel() {
   const [appliedMeasurements, setAppliedMeasurements] = useState(defaultFemaleMeasurements);
 
   // 6. Selfie Photo & Face Replacement State
-  const [selfiePhoto, setSelfiePhoto] = useState('/images/user-selfie-hd.jpg?v=2');
+  const [selfiePhoto, setSelfiePhoto] = useState(null);
   const [isCameraModalOpen, setIsCameraModalOpen] = useState(false);
   const [isPersonalizing, setIsPersonalizing] = useState(false);
   const [personalizedTwinImage, setPersonalizedTwinImage] = useState(null);
@@ -258,7 +258,7 @@ export function CreateModel() {
       setAppliedHeightCm(178);
       setAppliedHeightUnit('cm');
       setAppliedMeasurements(defaultMaleMeasurements);
-      setSelfiePhoto('/images/user-male-selfie-hd.jpg?v=2');
+      setSelfiePhoto(null);
       setMeasurements(defaultMaleMeasurements);
       toast.info('Switched to Male Model profile');
     } else {
@@ -269,7 +269,7 @@ export function CreateModel() {
       setAppliedHeightCm(175);
       setAppliedHeightUnit('cm');
       setAppliedMeasurements(defaultFemaleMeasurements);
-      setSelfiePhoto('/images/user-selfie-hd.jpg?v=2');
+      setSelfiePhoto(null);
       setMeasurements(defaultFemaleMeasurements);
       toast.info('Switched to Female Model profile');
     }
