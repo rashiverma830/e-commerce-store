@@ -125,7 +125,113 @@ export const clothingOptions = [
   }
 ];
 
+// Individual Tops for Step-by-Step 360° Model Dressing
+export const topGarmentOptions = [
+  {
+    id: 'top-linen-sand',
+    name: 'Relaxed Linen Shirt',
+    category: 'Shirts',
+    color: 'Sand Beige',
+    price: 290,
+    image: '/images/wardrobe/color-shirt.png',
+    filter: 'none',
+    fitScale: { w: 1.0, h: 1.0 }
+  },
+  {
+    id: 'top-tee-sky',
+    name: 'Classic Sky Tee',
+    category: 'T-Shirts',
+    color: 'Powder Blue',
+    price: 160,
+    image: '/images/wardrobe/color-tshirt.png',
+    filter: 'none',
+    fitScale: { w: 0.96, h: 0.92 }
+  },
+  {
+    id: 'top-knit-camel',
+    name: 'Cashmere Crew Knit',
+    category: 'Knitwear',
+    color: 'Warm Camel',
+    price: 540,
+    image: '/images/wardrobe/color-knit.png',
+    filter: 'none',
+    fitScale: { w: 1.0, h: 1.0 }
+  },
+  {
+    id: 'top-overshirt-charcoal',
+    name: 'Utility Overshirt',
+    category: 'Outerwear',
+    color: 'Charcoal Grey',
+    price: 680,
+    image: '/images/wardrobe/nobg-outerwear.png',
+    filter: 'none',
+    fitScale: { w: 1.04, h: 1.04 }
+  },
+  {
+    id: 'top-shirt-onyx',
+    name: 'Onyx Tailored Shirt',
+    category: 'Shirts',
+    color: 'Onyx Black',
+    price: 320,
+    image: '/images/wardrobe/color-shirt.png',
+    filter: 'grayscale(100%) brightness(0.32) contrast(1.25)',
+    fitScale: { w: 1.0, h: 1.0 }
+  },
+  {
+    id: 'top-shirt-ivory',
+    name: 'Ivory Silk Shirt',
+    category: 'Shirts',
+    color: 'Ivory White',
+    price: 340,
+    image: '/images/wardrobe/color-shirt.png',
+    filter: 'saturate(0.15) brightness(1.25) contrast(0.95)',
+    fitScale: { w: 1.0, h: 1.0 }
+  }
+];
+
+// Individual Jeans & Bottoms for Step-by-Step 360° Model Dressing
+export const jeansGarmentOptions = [
+  {
+    id: 'jeans-indigo',
+    name: 'Indigo Denim Jeans',
+    category: 'Jeans',
+    color: 'Raw Indigo',
+    price: 380,
+    image: '/images/wardrobe/color-trouser.png',
+    filter: 'sepia(0.55) hue-rotate(182deg) saturate(2.1) brightness(0.68) contrast(1.12)'
+  },
+  {
+    id: 'jeans-onyx',
+    name: 'Onyx Black Jeans',
+    category: 'Jeans',
+    color: 'Washed Black',
+    price: 390,
+    image: '/images/wardrobe/color-trouser.png',
+    filter: 'grayscale(100%) brightness(0.34) contrast(1.22)'
+  },
+  {
+    id: 'jeans-sand',
+    name: 'Sand Tailored Trouser',
+    category: 'Trousers',
+    color: 'Warm Sand',
+    price: 420,
+    image: '/images/wardrobe/color-trouser.png',
+    filter: 'none'
+  },
+  {
+    id: 'jeans-slate',
+    name: 'Slate Denim Jeans',
+    category: 'Jeans',
+    color: 'Slate Grey',
+    price: 360,
+    image: '/images/wardrobe/color-trouser.png',
+    filter: 'grayscale(85%) brightness(0.68) contrast(1.1)'
+  }
+];
+
 export default {
   viewerConfig,
-  clothingOptions
+  clothingOptions,
+  topGarmentOptions,
+  jeansGarmentOptions
 };

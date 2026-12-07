@@ -1,25 +1,28 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   Sparkles, 
   RotateCcw, 
-  RotateCw, 
   Play, 
   Pause, 
-  Compass, 
   Plus, 
   Check, 
   HelpCircle, 
   ArrowRight, 
-  Sliders, 
-  Wand2, 
   Info, 
-  Maximize2,
-  Shirt
+  Shirt,
+  ShoppingBag,
+  X
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Model360Viewer } from '../components/Model360Viewer';
-import { viewerConfig, clothingOptions } from '../config/model360Config';
+import { useCart } from '../hooks/useCart';
+import {
+  viewerConfig,
+  clothingOptions,
+  topGarmentOptions,
+  jeansGarmentOptions
+} from '../config/model360Config';
 
 
 // Body Type Illustrations for Female and Male (Realistic 3D Renders with Natural Skin Tone & Black Hair)
@@ -166,6 +169,8 @@ const defaultMaleMeasurements = bodyTypePresets.male.regular;
 
 export function CreateModel() {
   const navigate = useNavigate();
+  const { addToCart } = useCart();
+  const stageSectionRef = useRef(null);
 
   // 1. Gender state (Female or Male)
   const [gender, setGender] = useState('female');
@@ -271,10 +276,17 @@ export function CreateModel() {
   const [showBodySpecs, setShowBodySpecs] = useState(false);
   const [isAutoRotating, setIsAutoRotating] = useState(false);
 
-  // Clothing / Product Outfit Selection for 360 Turnaround Fitting
+  // Step-by-Step Outfit Dressing State (Select Clothes -> Select Model -> Wear Top -> Wear Jeans -> Rotate 360°)
+  const [selectedTop, setSelectedTop] = useState(topGarmentOptions[0]);
+  const [selectedJeans, setSelectedJeans] = useState(jeansGarmentOptions[0]);
+  const [wornTop, setWornTop] = useState(null);
+  const [wornBottom, setWornBottom] = useState(null);
+  const [modelConfirmed, setModelConfirmed] = useState(false);
+
+  // Clothing / Base Model Turnaround Selection for 360° Fitting
   const [selectedOutfitId, setSelectedOutfitId] = useState('athletic-grey-set');
 
-  // Compute active 360 frames dynamically based on selected outfit, gender, and body type
+  // Compute active 360 frames dynamically based on selected base model, gender, and body type
   const active360Frames = useMemo(() => {
     const outfit = clothingOptions.find((o) => o.id === selectedOutfitId) || clothingOptions[0];
     return outfit.getFrames(gender, bodyType);
@@ -283,6 +295,62 @@ export function CreateModel() {
   const selectedOutfit = useMemo(() => {
     return clothingOptions.find((o) => o.id === selectedOutfitId) || clothingOptions[0];
   }, [selectedOutfitId]);
+
+  const handleWearTopOnModel = () => {
+    if (!selectedTop) return;
+    if (selectedOutfitId === 'tailored-silhouette') {
+      setSelectedOutfitId('athletic-grey-set');
+    }
+    setWornTop(selectedTop);
+    setModelConfirmed(true);
+    toast.success(`${selectedTop.name} fitted onto ${gender === 'male' ? 'Male' : 'Female'} Model!`);
+  };
+
+  const handleWearJeansOnModel = () => {
+    if (!selectedJeans) return;
+    if (selectedOutfitId === 'tailored-silhouette') {
+      setSelectedOutfitId('athletic-grey-set');
+    }
+    setWornBottom(selectedJeans);
+    setModelConfirmed(true);
+    setIsAutoRotating(true);
+    toast.success(`${selectedJeans.name} fitted! Model is now rotating 360° in your outfit.`);
+    stageSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  const handleWearBothAndRotate = () => {
+    if (selectedOutfitId === 'tailored-silhouette') {
+      setSelectedOutfitId('athletic-grey-set');
+    }
+    setWornTop(selectedTop);
+    setWornBottom(selectedJeans);
+    setModelConfirmed(true);
+    setIsAutoRotating(true);
+    toast.success(`Fitted ${selectedTop.name} + ${selectedJeans.name} and started 360° rotation!`);
+  };
+
+  const handleClearFittedOutfit = () => {
+    setWornTop(null);
+    setWornBottom(null);
+    setIsAutoRotating(false);
+    toast.info('Cleared layered outfit from model.');
+  };
+
+  const handleAddFittedToCart = () => {
+    const items = [wornTop || selectedTop, wornBottom || selectedJeans].filter(Boolean);
+    if (items.length === 0) return;
+    items.forEach((item) => {
+      addToCart({
+        id: item.id,
+        _id: item.id,
+        name: item.name,
+        price: item.price,
+        image: item.image,
+        category: item.category
+      });
+    });
+    toast.success(`Added ${items.map((i) => i.name).join(' + ')} to your Shopping Bag!`);
+  };
 
   // Handle individual measurement change: update values only without premature body tone changes.
   // Body Type and 3D avatar silhouette will ONLY update when "Submit Measurements" is clicked.
@@ -371,7 +439,7 @@ export function CreateModel() {
               Create Your Model
             </h1>
             <p className="mt-2 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 max-w-xl font-light leading-relaxed">
-              Select between Female and Male fashion avatars, customize exact height, body silhouette, and photo to test luxury outfits in Trial Style Studio.
+              Select your clothes (top &amp; jeans), choose your Female or Male model silhouette, dress the model step-by-step, and rotate 360° to inspect the fit.
             </p>
           </div>
 
@@ -426,12 +494,15 @@ export function CreateModel() {
             {/* GENDER SELECTOR: FEMALE VS MALE */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-2.5 mb-6 bg-neutral-100/70 dark:bg-neutral-900 rounded-2xl border border-neutral-200/60 dark:border-neutral-800">
               <span className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 pl-2">
-                Choose Model Gender:
+                Step 2 · Choose Model Gender:
               </span>
               <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-[#1a1a1a] rounded-xl shadow-xs border border-neutral-200/80 dark:border-neutral-700">
                 <button
                   type="button"
-                  onClick={() => handleSwitchGender('female')}
+                  onClick={() => {
+                    handleSwitchGender('female');
+                    setModelConfirmed(true);
+                  }}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                     gender === 'female'
                       ? 'bg-neutral-950 text-white dark:bg-white dark:text-black shadow-xs'
@@ -443,7 +514,10 @@ export function CreateModel() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleSwitchGender('male')}
+                  onClick={() => {
+                    handleSwitchGender('male');
+                    setModelConfirmed(true);
+                  }}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                     gender === 'male'
                       ? 'bg-neutral-950 text-white dark:bg-white dark:text-black shadow-xs'
@@ -831,8 +905,8 @@ export function CreateModel() {
 
           </div>
 
-          {/* RIGHT COLUMN: LIVE DIGITAL TWIN & ATELIER STAGE */}
-          <div className="lg:col-span-5 bg-white dark:bg-[#121212] rounded-[28px] p-6 sm:p-8 border border-neutral-200/90 dark:border-neutral-800 shadow-[0_10px_35px_rgba(0,0,0,0.04)] flex flex-col">
+          {/* RIGHT COLUMN: GUIDED CLOTHES DRESSING & 360° ROTATING MODEL STAGE */}
+          <div ref={stageSectionRef} className="lg:col-span-5 bg-white dark:bg-[#121212] rounded-[28px] p-6 sm:p-8 border border-neutral-200/90 dark:border-neutral-800 shadow-[0_10px_35px_rgba(0,0,0,0.04)] flex flex-col">
             <div className="flex items-center justify-between pb-4 border-b border-neutral-100 dark:border-neutral-800 mb-4">
               <div>
                 <div className="flex items-center gap-2">
@@ -847,35 +921,170 @@ export function CreateModel() {
                   Body Type ({gender === 'male' ? 'Male' : 'Female'}): <strong className="text-neutral-950 dark:text-white uppercase font-bold">{bodyType}</strong> • {appliedHeightUnit === 'cm' ? `${appliedHeightCm} cm` : `${Math.floor((appliedHeightCm / 2.54) / 12)}' ${Math.round((appliedHeightCm / 2.54) % 12)}"`}
                 </span>
               </div>
+
+              {(wornTop || wornBottom) && (
+                <button
+                  type="button"
+                  onClick={handleClearFittedOutfit}
+                  className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:border-neutral-950 dark:hover:border-white cursor-pointer"
+                >
+                  Clear Outfit
+                </button>
+              )}
             </div>
 
-            {/* Garment / Outfit Selection for 360° Digital Twin Fitting */}
+            {/* Guided Step Progress Strip */}
+            <div className="grid grid-cols-4 gap-1.5 mb-4 p-1.5 rounded-2xl bg-neutral-100/80 dark:bg-neutral-900 border border-neutral-200/60 dark:border-neutral-800 text-center">
+              <div className={`py-1.5 px-1 rounded-xl text-[9.5px] font-bold uppercase tracking-wider ${selectedTop || selectedJeans ? 'bg-white dark:bg-[#1e1e1e] text-neutral-950 dark:text-white shadow-xs' : 'text-neutral-400'}`}>
+                1. Clothes
+              </div>
+              <div className={`py-1.5 px-1 rounded-xl text-[9.5px] font-bold uppercase tracking-wider ${modelConfirmed ? 'bg-white dark:bg-[#1e1e1e] text-neutral-950 dark:text-white shadow-xs' : 'text-neutral-500 dark:text-neutral-400'}`}>
+                2. Model
+              </div>
+              <div className={`py-1.5 px-1 rounded-xl text-[9.5px] font-bold uppercase tracking-wider ${wornTop ? 'bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 shadow-xs' : 'text-neutral-500 dark:text-neutral-400'}`}>
+                3. Top {wornTop ? '✓' : ''}
+              </div>
+              <div className={`py-1.5 px-1 rounded-xl text-[9.5px] font-bold uppercase tracking-wider ${wornBottom && isAutoRotating ? 'bg-emerald-600 text-white shadow-xs' : wornBottom ? 'bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 shadow-xs' : 'text-neutral-500 dark:text-neutral-400'}`}>
+                4. Jeans 360° {wornBottom ? '✓' : ''}
+              </div>
+            </div>
+
+            {/* Step 1 & 3: Select Top & Wear Top on Model */}
+            <div className="mb-4 p-3.5 rounded-2xl bg-neutral-50/90 dark:bg-neutral-900/60 border border-neutral-200/70 dark:border-neutral-800">
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200 flex items-center gap-1.5">
+                  <Shirt size={13} />
+                  <span>Select Top ({selectedTop?.name})</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={handleWearTopOnModel}
+                  className="px-3 py-1.5 rounded-full bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-[10px] font-bold uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all cursor-pointer shrink-0"
+                >
+                  {wornTop?.id === selectedTop?.id ? 'Top Fitted ✓' : 'Wear Top on Model'}
+                </button>
+              </div>
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                {topGarmentOptions.map((top) => {
+                  const isPicked = selectedTop?.id === top.id;
+                  const isWorn = wornTop?.id === top.id;
+                  return (
+                    <button
+                      key={top.id}
+                      type="button"
+                      onClick={() => setSelectedTop(top)}
+                      className={`shrink-0 w-[96px] p-2 rounded-xl border text-left transition-all cursor-pointer relative ${
+                        isPicked
+                          ? 'border-neutral-950 dark:border-white bg-white dark:bg-[#1b1b1b] shadow-sm ring-1 ring-neutral-950 dark:ring-white'
+                          : 'border-neutral-200 dark:border-neutral-800 bg-white/70 dark:bg-[#151515] hover:border-neutral-400'
+                      }`}
+                    >
+                      {isWorn && (
+                        <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-emerald-600 text-white text-[9px] flex items-center justify-center font-bold">
+                          ✓
+                        </span>
+                      )}
+                      <div className="w-full h-14 flex items-center justify-center mb-1.5">
+                        <img
+                          src={top.image}
+                          alt={top.name}
+                          style={{ filter: top.filter !== 'none' ? top.filter : undefined }}
+                          className="max-h-full max-w-full object-contain"
+                        />
+                      </div>
+                      <div className="text-[10px] font-bold truncate text-neutral-900 dark:text-white">{top.name}</div>
+                      <div className="text-[9px] text-neutral-400 truncate">${top.price}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Step 4: Select Jeans & Wear Jeans + Rotate 360° */}
+            <div className="mb-4 p-3.5 rounded-2xl bg-neutral-50/90 dark:bg-neutral-900/60 border border-neutral-200/70 dark:border-neutral-800">
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">
+                  Select Jeans ({selectedJeans?.name})
+                </span>
+                <button
+                  type="button"
+                  onClick={handleWearJeansOnModel}
+                  className="px-3 py-1.5 rounded-full bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 text-[10px] font-bold uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all cursor-pointer shrink-0"
+                >
+                  {wornBottom?.id === selectedJeans?.id ? 'Jeans Fitted ✓' : 'Wear Jeans & Rotate'}
+                </button>
+              </div>
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                {jeansGarmentOptions.map((jeans) => {
+                  const isPicked = selectedJeans?.id === jeans.id;
+                  const isWorn = wornBottom?.id === jeans.id;
+                  return (
+                    <button
+                      key={jeans.id}
+                      type="button"
+                      onClick={() => setSelectedJeans(jeans)}
+                      className={`shrink-0 w-[104px] p-2 rounded-xl border text-left transition-all cursor-pointer relative ${
+                        isPicked
+                          ? 'border-neutral-950 dark:border-white bg-white dark:bg-[#1b1b1b] shadow-sm ring-1 ring-neutral-950 dark:ring-white'
+                          : 'border-neutral-200 dark:border-neutral-800 bg-white/70 dark:bg-[#151515] hover:border-neutral-400'
+                      }`}
+                    >
+                      {isWorn && (
+                        <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-emerald-600 text-white text-[9px] flex items-center justify-center font-bold">
+                          ✓
+                        </span>
+                      )}
+                      <div className="w-full h-14 flex items-center justify-center mb-1.5">
+                        <img
+                          src={jeans.image}
+                          alt={jeans.name}
+                          style={{ filter: jeans.filter !== 'none' ? jeans.filter : undefined }}
+                          className="max-h-full max-w-full object-contain"
+                        />
+                      </div>
+                      <div className="text-[10px] font-bold truncate text-neutral-900 dark:text-white">{jeans.name}</div>
+                      <div className="text-[9px] text-neutral-400 truncate">${jeans.price}</div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleWearBothAndRotate}
+                className="mt-2.5 w-full py-2 px-3 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:border-neutral-950 dark:hover:border-white text-[10.5px] font-bold uppercase tracking-wider text-neutral-900 dark:text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Play size={11} />
+                <span>Wear Full Look ({selectedTop?.name} + {selectedJeans?.name}) &amp; Rotate 360°</span>
+              </button>
+            </div>
+
+            {/* Base Model Turnaround Preset */}
             <div className="mb-3.5">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
-                  <Shirt size={13} className="text-neutral-800 dark:text-neutral-200" />
-                  Select Garment / Fitting:
+                <span className="text-[10.5px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                  Base Model Pose:
                 </span>
                 <span className="text-[10.5px] font-medium text-neutral-400">
                   {active360Frames.length} Frames (360°)
                 </span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {clothingOptions.map((opt) => {
+                {clothingOptions.slice(0, 4).map((opt) => {
                   const isSelected = selectedOutfitId === opt.id;
                   return (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => setSelectedOutfitId(opt.id)}
-                      className={`px-2.5 py-2 rounded-xl text-left border transition-all cursor-pointer ${
+                      className={`px-2.5 py-1.5 rounded-xl text-left border transition-all cursor-pointer ${
                         isSelected
                           ? 'border-neutral-950 bg-neutral-950 text-white dark:border-white dark:bg-white dark:text-neutral-950 shadow-sm'
                           : 'border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/50 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-600'
                       }`}
                     >
-                      <div className="text-[11px] font-bold truncate leading-tight">{opt.name}</div>
-                      <div className={`text-[9.5px] uppercase tracking-wider mt-0.5 truncate ${isSelected ? 'text-neutral-300 dark:text-neutral-600' : 'text-neutral-400'}`}>
+                      <div className="text-[10.5px] font-bold truncate leading-tight">{opt.name}</div>
+                      <div className={`text-[9px] uppercase tracking-wider mt-0.5 truncate ${isSelected ? 'text-neutral-300 dark:text-neutral-600' : 'text-neutral-400'}`}>
                         {opt.category}
                       </div>
                     </button>
@@ -886,10 +1095,10 @@ export function CreateModel() {
 
             {/* Model Visual Stage Display (360° Sprite/Frame Sequence Viewer) */}
             <div 
-              className="relative rounded-2xl bg-gradient-to-b from-neutral-50 via-neutral-100 to-neutral-200/50 dark:from-[#181818] dark:via-[#141414] dark:to-[#0c0c0c] border border-neutral-200/70 dark:border-neutral-800 flex flex-col items-center justify-between p-3.5 min-h-[740px] sm:min-h-[780px] select-none overflow-hidden group shadow-inner"
+              className="relative rounded-2xl bg-gradient-to-b from-neutral-50 via-neutral-100 to-neutral-200/50 dark:from-[#181818] dark:via-[#141414] dark:to-[#0c0c0c] border border-neutral-200/70 dark:border-neutral-800 flex flex-col items-center justify-between p-3.5 min-h-[620px] sm:min-h-[660px] select-none overflow-hidden group shadow-inner"
             >
               {/* Top Controls Bar: Stats Button + Minimal Auto-Rotate */}
-              <div className="w-full flex items-center justify-between z-20">
+              <div className="w-full flex items-center justify-between gap-2 z-20">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -901,6 +1110,28 @@ export function CreateModel() {
                   <Info size={12} className="text-neutral-400" />
                   <span>{showBodySpecs ? 'Hide Stats' : 'View Stats'}</span>
                 </button>
+
+                {(wornTop || wornBottom) && (
+                  <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 text-white text-[10px] backdrop-blur-md border border-white/15">
+                    {wornTop && (
+                      <span className="inline-flex items-center gap-1">
+                        <span>{wornTop.name}</span>
+                        <button type="button" onClick={() => setWornTop(null)} aria-label="Remove worn top" className="hover:text-red-300 cursor-pointer">
+                          <X size={10} />
+                        </button>
+                      </span>
+                    )}
+                    {wornTop && wornBottom && <span className="text-white/40">+</span>}
+                    {wornBottom && (
+                      <span className="inline-flex items-center gap-1">
+                        <span>{wornBottom.name}</span>
+                        <button type="button" onClick={() => setWornBottom(null)} aria-label="Remove worn jeans" className="hover:text-red-300 cursor-pointer">
+                          <X size={10} />
+                        </button>
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 {/* Minimal Auto Rotate Toggle */}
                 <button
@@ -916,7 +1147,7 @@ export function CreateModel() {
                   }`}
                 >
                   {isAutoRotating ? <Pause size={11} /> : <Play size={11} />}
-                  <span>{isAutoRotating ? 'Pause' : 'Auto 360°'}</span>
+                  <span>{isAutoRotating ? 'Pause 360°' : 'Rotate 360°'}</span>
                 </button>
               </div>
 
@@ -963,7 +1194,7 @@ export function CreateModel() {
               )}
 
               {/* Center 360 Viewer */}
-              <div className="relative flex-1 w-full h-[620px] sm:h-[660px] flex items-center justify-center my-1 overflow-hidden">
+              <div className="relative flex-1 w-full h-[540px] sm:h-[580px] flex items-center justify-center my-1 overflow-hidden">
                 <Model360Viewer
                   frames={active360Frames}
                   totalFrames={active360Frames.length}
@@ -973,10 +1204,12 @@ export function CreateModel() {
                   autoPlaySpeed={viewerConfig.autoPlaySpeed}
                   preloadImages={viewerConfig.preloadImages}
                   alt={`${gender} Digital Twin 360 wearing ${selectedOutfit.name}`}
-                  className="h-full w-full min-h-[580px]"
+                  className="h-full w-full min-h-[520px]"
                   gender={gender}
                   heightCm={appliedHeightCm}
                   measurements={appliedMeasurements}
+                  wornTop={wornTop}
+                  wornBottom={wornBottom}
                 />
               </div>
 
@@ -1008,6 +1241,15 @@ export function CreateModel() {
 
             {/* Bottom Actions */}
             <div className="mt-4 pt-4 border-t border-neutral-100 dark:border-neutral-800 space-y-2.5">
+              <button
+                type="button"
+                onClick={handleAddFittedToCart}
+                className="w-full py-3 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:border-neutral-950 dark:hover:border-white text-neutral-950 dark:text-white font-bold text-xs uppercase tracking-[0.18em] flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
+              >
+                <ShoppingBag size={14} />
+                <span>Add Fitted Outfit to Bag (${(wornTop?.price || selectedTop?.price || 0) + (wornBottom?.price || selectedJeans?.price || 0)})</span>
+              </button>
+
               <button
                 onClick={handleSaveProfile}
                 className="w-full py-3.5 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 hover:bg-neutral-850 dark:hover:bg-neutral-200 font-bold text-xs uppercase tracking-[0.2em] shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"

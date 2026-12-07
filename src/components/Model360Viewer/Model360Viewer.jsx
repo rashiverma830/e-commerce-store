@@ -33,7 +33,10 @@ export function Model360Viewer({
   // Dynamic Biometric Body Props
   gender = 'female',
   heightCm = 175,
-  measurements = null
+  measurements = null,
+  // Layered Worn Garments (rendered on rotating 360° model)
+  wornTop = null,
+  wornBottom = null
 }) {
   // Normalize frames to array of string URLs
   const normalizedFrames = useMemo(() => {
@@ -93,6 +96,31 @@ export function Model360Viewer({
     const avg = (cRatio * 0.35) + (wRatio * 0.35) + (hRatio * 0.30);
     return Math.max(0.88, Math.min(1.18, avg));
   }, [measurements, baseRef]);
+
+  // Live Refs for 60 FPS Canvas Loop (avoids restarting animation loop when garments or props update)
+  const genderRef = useRef(gender);
+  const heightScaleTargetRef = useRef(heightScaleTarget);
+  const widthScaleTargetRef = useRef(widthScaleTarget);
+  const wornTopRef = useRef(wornTop);
+  const wornBottomRef = useRef(wornBottom);
+  const garmentImageCacheRef = useRef(new Map());
+
+  genderRef.current = gender;
+  heightScaleTargetRef.current = heightScaleTarget;
+  widthScaleTargetRef.current = widthScaleTarget;
+  wornTopRef.current = wornTop;
+  wornBottomRef.current = wornBottom;
+
+  // Preload layered garment images whenever selection changes
+  useEffect(() => {
+    [wornTop?.image, wornBottom?.image].filter(Boolean).forEach((src) => {
+      if (!garmentImageCacheRef.current.has(src)) {
+        const img = new Image();
+        img.src = src;
+        garmentImageCacheRef.current.set(src, img);
+      }
+    });
+  }, [wornTop?.image, wornBottom?.image]);
 
   // Sync angle if initialFrame changes
   useEffect(() => {
@@ -201,8 +229,8 @@ export function Model360Viewer({
       ctx.clearRect(0, 0, w, h);
 
       // Morph damping towards biometric target proportions
-      scaleXRef.current += (widthScaleTarget - scaleXRef.current) * 0.14;
-      scaleYRef.current += (heightScaleTarget - scaleYRef.current) * 0.14;
+      scaleXRef.current += (widthScaleTargetRef.current - scaleXRef.current) * 0.14;
+      scaleYRef.current += (heightScaleTargetRef.current - scaleYRef.current) * 0.14;
 
       // 7. Realistic Runway Ground Shadow directly under shoe soles
       const shadowY = h - 14;
@@ -239,6 +267,43 @@ export function Model360Viewer({
 
         ctx.globalAlpha = 1.0;
         ctx.drawImage(currentImg, x, y, targetW, targetH);
+
+        // 9. Draw Layered Garments (Jeans first, then Top over waistband) synced with 360° rotation
+        const activeGender = genderRef.current;
+        const rad = (normAngle * Math.PI) / 180;
+        const turnWidthFactor = 0.44 + 0.56 * Math.abs(Math.cos(rad));
+        const isBackView = normAngle > 105 && normAngle < 255;
+
+        const drawGarmentLayer = (garment, anchor) => {
+          if (!garment?.image) return;
+          const gImg = garmentImageCacheRef.current.get(garment.image);
+          if (!gImg || !gImg.complete || gImg.naturalWidth === 0) return;
+
+          const gw = targetW * anchor.w * (garment.fitScale?.w || 1) * turnWidthFactor;
+          const gh = targetH * anchor.h * (garment.fitScale?.h || 1);
+          const gx = w / 2 - gw / 2;
+          const gy = y + targetH * anchor.y;
+
+          ctx.save();
+          const baseFilter = garment.filter && garment.filter !== 'none' ? garment.filter : '';
+          const shadeFilter = isBackView ? 'brightness(0.88)' : '';
+          const combinedFilter = [baseFilter, shadeFilter].filter(Boolean).join(' ');
+          if (combinedFilter && 'filter' in ctx) {
+            ctx.filter = combinedFilter;
+          }
+          ctx.drawImage(gImg, gx, gy, gw, gh);
+          ctx.restore();
+        };
+
+        const bottomAnchor = activeGender === 'male'
+          ? { y: 0.415, w: 0.45, h: 0.475 }
+          : { y: 0.315, w: 0.34, h: 0.585 };
+        const topAnchor = activeGender === 'male'
+          ? { y: 0.168, w: 0.56, h: 0.305 }
+          : { y: 0.158, w: 0.445, h: 0.275 };
+
+        drawGarmentLayer(wornBottomRef.current, bottomAnchor);
+        drawGarmentLayer(wornTopRef.current, topAnchor);
       }
 
       ctx.restore();
