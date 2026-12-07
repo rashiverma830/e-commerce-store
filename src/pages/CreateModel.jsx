@@ -1,9 +1,7 @@
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   Sparkles, 
-  Camera, 
-  Trash2, 
   RotateCcw, 
   RotateCw, 
   Play, 
@@ -21,7 +19,6 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Model360Viewer } from '../components/Model360Viewer';
-import { CameraCaptureModal } from '../components/CameraCaptureModal';
 import { viewerConfig, clothingOptions } from '../config/model360Config';
 
 
@@ -169,7 +166,6 @@ const defaultMaleMeasurements = bodyTypePresets.male.regular;
 
 export function CreateModel() {
   const navigate = useNavigate();
-  const fileInputRef = useRef(null);
 
   // 1. Gender state (Female or Male)
   const [gender, setGender] = useState('female');
@@ -191,65 +187,17 @@ export function CreateModel() {
   const [appliedHeightUnit, setAppliedHeightUnit] = useState('cm');
   const [appliedMeasurements, setAppliedMeasurements] = useState(defaultFemaleMeasurements);
 
-  // 6. Selfie Photo & Face Replacement State
-  const [selfiePhoto, setSelfiePhoto] = useState(null);
-  const [isCameraModalOpen, setIsCameraModalOpen] = useState(false);
-  const [isPersonalizing, setIsPersonalizing] = useState(false);
-  const [personalizedTwinImage, setPersonalizedTwinImage] = useState(null);
-  const [personalizationError, setPersonalizationError] = useState(null);
-
-  // 7. Measurements draft inputs
+  // 6. Measurements draft inputs
   const [measurements, setMeasurements] = useState(defaultFemaleMeasurements);
   const [showExtraMeasurements, setShowExtraMeasurements] = useState(false);
 
-  // 8. Model Generation status
+  // 7. Model Generation status
   const [isSynthesizing, setIsSynthesizing] = useState(false);
-
-  // Trigger Automatic AI Face Replacement (backend integration)
-  const triggerFaceReplacement = async (photoDataUrl) => {
-    if (!photoDataUrl) return;
-    setIsPersonalizing(true);
-    setPersonalizationError(null);
-
-    try {
-      const typeSuffix = (bodyType && bodyType !== 'regular') ? `-${bodyType}` : '';
-      const targetModelImage = gender === 'male'
-        ? `/images/male-grey${typeSuffix}-0.png`
-        : `/images/female-grey${typeSuffix}-0.png`;
-
-      const response = await fetch('/api/face/replace', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          selfieImage: photoDataUrl,
-          targetModelImage,
-          gender,
-          bodyType
-        })
-      });
-
-      const data = await response.json();
-      if (data.success && data.imageUrl) {
-        setPersonalizedTwinImage(data.imageUrl);
-        toast.success('Fashion model personalized with your facial twin!');
-      } else {
-        throw new Error(data.error || 'Face personalization failed');
-      }
-    } catch (err) {
-      console.error('Face personalization error:', err);
-      setPersonalizationError(err.message || 'Face personalization failed');
-      toast.error('Face personalization: ' + (err.message || 'Please try another photo.'));
-    } finally {
-      setIsPersonalizing(false);
-    }
-  };
 
   // Handle Switch Gender (Female vs Male)
   const handleSwitchGender = (newGender) => {
     if (newGender === gender) return;
     setGender(newGender);
-    setPersonalizedTwinImage(null);
-    setPersonalizationError(null);
     if (newGender === 'male') {
       setHeightCm(178);
       setHeightFeet(5);
@@ -258,7 +206,6 @@ export function CreateModel() {
       setAppliedHeightCm(178);
       setAppliedHeightUnit('cm');
       setAppliedMeasurements(defaultMaleMeasurements);
-      setSelfiePhoto(null);
       setMeasurements(defaultMaleMeasurements);
       toast.info('Switched to Male Model profile');
     } else {
@@ -269,7 +216,6 @@ export function CreateModel() {
       setAppliedHeightCm(175);
       setAppliedHeightUnit('cm');
       setAppliedMeasurements(defaultFemaleMeasurements);
-      setSelfiePhoto(null);
       setMeasurements(defaultFemaleMeasurements);
       toast.info('Switched to Female Model profile');
     }
@@ -321,38 +267,7 @@ export function CreateModel() {
     setHeightCm(cm);
   };
 
-  // Handle Live Camera Capture
-  const handleCameraCapture = (capturedDataUrl) => {
-    setSelfiePhoto(capturedDataUrl);
-    toast.success('Selfie captured! Personalizing your model...');
-    triggerFaceReplacement(capturedDataUrl);
-  };
-
-  // Handle Photo File Upload
-  const handlePhotoUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (uploadEvent) => {
-        const dataUrl = uploadEvent.target.result;
-        setSelfiePhoto(dataUrl);
-        toast.success('Portrait uploaded! Personalizing your model...');
-        triggerFaceReplacement(dataUrl);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  // Handle Delete Photo
-  const handleDeletePhoto = () => {
-    setSelfiePhoto(null);
-    setPersonalizedTwinImage(null);
-    setPersonalizationError(null);
-    toast.info('Photo removed. Reverted to standard model.');
-  };
-
-  // Stage View Mode in Right Column ('twin' = 3D Digital Twin Avatar, 'portrait' = Uploaded Photo)
-  const [stageViewMode, setStageViewMode] = useState('twin');
+  // Stage View Controls in Right Column
   const [showBodySpecs, setShowBodySpecs] = useState(false);
   const [isAutoRotating, setIsAutoRotating] = useState(false);
 
@@ -360,17 +275,10 @@ export function CreateModel() {
   const [selectedOutfitId, setSelectedOutfitId] = useState('athletic-grey-set');
 
   // Compute active 360 frames dynamically based on selected outfit, gender, and body type
-  // Frame 0 automatically incorporates the user's personalized twin image when generated!
   const active360Frames = useMemo(() => {
     const outfit = clothingOptions.find((o) => o.id === selectedOutfitId) || clothingOptions[0];
-    const baseFrames = outfit.getFrames(gender, bodyType);
-    if (personalizedTwinImage && Array.isArray(baseFrames) && baseFrames.length > 0) {
-      const updated = [...baseFrames];
-      updated[0] = personalizedTwinImage;
-      return updated;
-    }
-    return baseFrames;
-  }, [selectedOutfitId, gender, bodyType, personalizedTwinImage]);
+    return outfit.getFrames(gender, bodyType);
+  }, [selectedOutfitId, gender, bodyType]);
 
   const selectedOutfit = useMemo(() => {
     return clothingOptions.find((o) => o.id === selectedOutfitId) || clothingOptions[0];
@@ -409,7 +317,6 @@ export function CreateModel() {
     setAppliedHeightCm(heightCm);
     setAppliedHeightUnit(heightUnit);
     setAppliedMeasurements(measurements);
-    setStageViewMode('twin'); // Ensure 3D Digital Twin is in view
     setShowBodySpecs(true);   // Automatically open View Stats so user sees updated specs immediately
     setIsSynthesizing(true);
 
@@ -420,7 +327,6 @@ export function CreateModel() {
         measurements,
         heightCm,
         heightUnit,
-        selfiePhoto,
         calibratedAt: new Date().toISOString()
       }));
     } catch (err) {}
@@ -662,100 +568,7 @@ export function CreateModel() {
               </div>
             </div>
 
-            {/* 3. Your Photo (Selfie) */}
-            <div className="mb-7">
-              <label className="block text-xs sm:text-sm font-bold text-neutral-900 dark:text-white mb-3">
-                Your Photo ({gender === 'male' ? 'Male' : 'Female'} Portrait)
-              </label>
-
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
-                
-                {/* 1. Selfie Preview (If exists) */}
-                {selfiePhoto && (
-                  <div className="sm:col-span-3 relative rounded-2xl overflow-hidden border border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 aspect-[3/4] group shadow-xs">
-                    <img 
-                      src={selfiePhoto} 
-                      alt="Your portrait" 
-                      className="w-full h-full object-cover" 
-                    />
-                    <button
-                      type="button"
-                      onClick={handleDeletePhoto}
-                      title="Delete photo"
-                      className="absolute top-2 right-2 w-6 h-6 rounded-lg bg-white/90 dark:bg-black/90 text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white shadow-sm flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
-                )}
-
-                {/* 2. Upload / Camera Box */}
-                <div 
-                  onClick={() => setIsCameraModalOpen(true)}
-                  className={`${selfiePhoto ? 'sm:col-span-5' : 'sm:col-span-6'} border-2 border-dashed border-neutral-300 dark:border-neutral-700 hover:border-neutral-950 dark:hover:border-white bg-neutral-50 dark:bg-neutral-900/40 hover:bg-neutral-100 dark:hover:bg-neutral-800/50 rounded-2xl p-4 flex flex-col items-center justify-center cursor-pointer transition-colors text-center group`}
-                >
-                  <input 
-                    ref={fileInputRef}
-                    type="file" 
-                    accept="image/*" 
-                    onChange={handlePhotoUpload} 
-                    className="hidden" 
-                  />
-                  <div className="w-10 h-10 rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-white flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                    <Camera size={20} />
-                  </div>
-                  <span className="text-xs sm:text-[13px] font-bold text-neutral-950 dark:text-white">
-                    Take a Selfie
-                  </span>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      fileInputRef.current?.click();
-                    }}
-                    className="text-[10px] text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300 underline mt-0.5 cursor-pointer bg-transparent border-0 p-0"
-                  >
-                    or Upload Photo
-                  </button>
-                </div>
-
-                {/* Camera Capture Modal */}
-                <CameraCaptureModal
-                  isOpen={isCameraModalOpen}
-                  onClose={() => setIsCameraModalOpen(false)}
-                  onCapture={handleCameraCapture}
-                  onUploadFallback={() => fileInputRef.current?.click()}
-                />
-
-                {/* 3. Tips Box */}
-                <div className={`${selfiePhoto ? 'sm:col-span-4' : 'sm:col-span-6'} bg-neutral-50 dark:bg-neutral-900/60 rounded-2xl p-3.5 border border-neutral-100 dark:border-neutral-800 flex flex-col justify-center`}>
-                  <span className="text-[11px] font-bold text-neutral-800 dark:text-neutral-200 block mb-1.5">
-                    Tips:
-                  </span>
-                  <ul className="space-y-1 text-[10px] sm:text-[11px] text-neutral-500 dark:text-neutral-400 font-sans">
-                    <li className="flex items-center gap-1.5">
-                      <span className="text-neutral-900 dark:text-white font-bold">✓</span>
-                      <span>Stand straight</span>
-                    </li>
-                    <li className="flex items-center gap-1.5">
-                      <span className="text-neutral-900 dark:text-white font-bold">✓</span>
-                      <span>Keep good lighting</span>
-                    </li>
-                    <li className="flex items-center gap-1.5">
-                      <span className="text-neutral-900 dark:text-white font-bold">✓</span>
-                      <span>Wear fitted clothing</span>
-                    </li>
-                    <li className="flex items-center gap-1.5">
-                      <span className="text-neutral-900 dark:text-white font-bold">✓</span>
-                      <span>Show your full body</span>
-                    </li>
-                  </ul>
-                </div>
-
-              </div>
-            </div>
-
-            {/* 4. Body Measurements (Optional) */}
+            {/* 3. Body Measurements (Optional) */}
             <div className="pt-2">
               <div className="flex items-center justify-between mb-3">
                 <label className="text-xs sm:text-sm font-bold text-neutral-900 dark:text-white">
@@ -1034,32 +847,6 @@ export function CreateModel() {
                   Body Type ({gender === 'male' ? 'Male' : 'Female'}): <strong className="text-neutral-950 dark:text-white uppercase font-bold">{bodyType}</strong> • {appliedHeightUnit === 'cm' ? `${appliedHeightCm} cm` : `${Math.floor((appliedHeightCm / 2.54) / 12)}' ${Math.round((appliedHeightCm / 2.54) % 12)}"`}
                 </span>
               </div>
-              
-              {/* Stage View Mode Toggle: 3D Twin vs Portrait */}
-              <div className="flex items-center p-1 bg-neutral-100 dark:bg-neutral-800 rounded-full border border-neutral-200/80 dark:border-neutral-700">
-                <button
-                  type="button"
-                  onClick={() => setStageViewMode('twin')}
-                  className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                    stageViewMode === 'twin'
-                      ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-xs'
-                      : 'text-neutral-500 hover:text-black dark:hover:text-white'
-                  }`}
-                >
-                  3D Twin
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStageViewMode('portrait')}
-                  className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                    stageViewMode === 'portrait'
-                      ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-xs'
-                      : 'text-neutral-500 hover:text-black dark:hover:text-white'
-                  }`}
-                >
-                  Portrait
-                </button>
-              </div>
             </div>
 
             {/* Garment / Outfit Selection for 360° Digital Twin Fitting */}
@@ -1175,68 +962,22 @@ export function CreateModel() {
                 </div>
               )}
 
-              {/* Center 360 Viewer or Portrait Display */}
+              {/* Center 360 Viewer */}
               <div className="relative flex-1 w-full h-[620px] sm:h-[660px] flex items-center justify-center my-1 overflow-hidden">
-                {/* Personalized Face Twin Status Badge */}
-                {personalizedTwinImage && !isPersonalizing && (
-                  <div className="absolute top-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold tracking-wider backdrop-blur-md shadow-md animate-in fade-in">
-                    <Sparkles size={11} className="text-emerald-400" />
-                    <span>AI Face Personalized</span>
-                  </div>
-                )}
-
-                {stageViewMode === 'portrait' && selfiePhoto ? (
-                  <img
-                    src={selfiePhoto}
-                    alt="Uploaded Portrait"
-                    className="h-full w-auto max-h-[600px] object-contain object-center rounded-xl shadow-lg"
-                  />
-                ) : (
-                  <Model360Viewer
-                    frames={active360Frames}
-                    totalFrames={active360Frames.length}
-                    sensitivity={viewerConfig.dragSensitivity}
-                    loop={viewerConfig.loop}
-                    autoPlay={isAutoRotating}
-                    autoPlaySpeed={viewerConfig.autoPlaySpeed}
-                    preloadImages={viewerConfig.preloadImages}
-                    alt={`${gender} Digital Twin 360 wearing ${selectedOutfit.name}`}
-                    className="h-full w-full min-h-[580px]"
-                    gender={gender}
-                    heightCm={appliedHeightCm}
-                    measurements={appliedMeasurements}
-                  />
-                )}
-
-                {/* Subtle AI Personalizing Loading Overlay */}
-                {isPersonalizing && (
-                  <div className="absolute inset-0 bg-black/75 backdrop-blur-xs z-30 flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-200">
-                    <div className="relative mb-3 flex items-center justify-center">
-                      <div className="w-12 h-12 rounded-full border-2 border-white/20 border-t-white animate-spin"></div>
-                      <Sparkles size={16} className="absolute text-white animate-pulse" />
-                    </div>
-                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-white mb-1.5">
-                      Personalizing your model...
-                    </span>
-                    <p className="text-[11px] text-neutral-300 font-light max-w-xs leading-relaxed">
-                      Detecting facial features and blending identity seamlessly onto the {gender} fashion model
-                    </p>
-                  </div>
-                )}
-
-                {/* Personalization Failure Retry Prompt */}
-                {personalizationError && !isPersonalizing && (
-                  <div className="absolute bottom-4 left-3 right-3 z-20 px-3.5 py-2.5 rounded-xl bg-neutral-950/90 border border-red-500/40 backdrop-blur-md text-red-200 text-xs flex items-center justify-between shadow-xl animate-in slide-in-from-bottom-2">
-                    <span className="truncate pr-2 text-[11px]">Personalization note: {personalizationError}</span>
-                    <button
-                      type="button"
-                      onClick={() => triggerFaceReplacement(selfiePhoto)}
-                      className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-[10px] tracking-wider transition-colors cursor-pointer shrink-0"
-                    >
-                      Retry
-                    </button>
-                  </div>
-                )}
+                <Model360Viewer
+                  frames={active360Frames}
+                  totalFrames={active360Frames.length}
+                  sensitivity={viewerConfig.dragSensitivity}
+                  loop={viewerConfig.loop}
+                  autoPlay={isAutoRotating}
+                  autoPlaySpeed={viewerConfig.autoPlaySpeed}
+                  preloadImages={viewerConfig.preloadImages}
+                  alt={`${gender} Digital Twin 360 wearing ${selectedOutfit.name}`}
+                  className="h-full w-full min-h-[580px]"
+                  gender={gender}
+                  heightCm={appliedHeightCm}
+                  measurements={appliedMeasurements}
+                />
               </div>
 
               {/* Center Overlay if Synthesizing Measurements */}
