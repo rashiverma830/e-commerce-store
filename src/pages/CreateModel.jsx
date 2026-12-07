@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   Sparkles, 
@@ -15,11 +15,9 @@ import {
   X
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Model360Viewer } from '../components/Model360Viewer';
+import { Model3DDressingViewer } from '../components/Model3DDressingViewer';
 import { useCart } from '../hooks/useCart';
 import {
-  viewerConfig,
-  clothingOptions,
   topGarmentOptions,
   jeansGarmentOptions
 } from '../config/model360Config';
@@ -283,50 +281,28 @@ export function CreateModel() {
   const [wornBottom, setWornBottom] = useState(null);
   const [modelConfirmed, setModelConfirmed] = useState(false);
 
-  // Clothing / Base Model Turnaround Selection for 360° Fitting
-  const [selectedOutfitId, setSelectedOutfitId] = useState('athletic-grey-set');
-
-  // Compute active 360 frames dynamically based on selected base model, gender, and body type
-  const active360Frames = useMemo(() => {
-    const outfit = clothingOptions.find((o) => o.id === selectedOutfitId) || clothingOptions[0];
-    return outfit.getFrames(gender, bodyType);
-  }, [selectedOutfitId, gender, bodyType]);
-
-  const selectedOutfit = useMemo(() => {
-    return clothingOptions.find((o) => o.id === selectedOutfitId) || clothingOptions[0];
-  }, [selectedOutfitId]);
-
   const handleWearTopOnModel = () => {
     if (!selectedTop) return;
-    if (selectedOutfitId === 'tailored-silhouette') {
-      setSelectedOutfitId('athletic-grey-set');
-    }
     setWornTop(selectedTop);
     setModelConfirmed(true);
-    toast.success(`${selectedTop.name} fitted onto ${gender === 'male' ? 'Male' : 'Female'} Model!`);
+    toast.success(`${selectedTop.name} fitted onto ${gender === 'male' ? 'Male' : 'Female'} 3D Model!`);
   };
 
   const handleWearJeansOnModel = () => {
     if (!selectedJeans) return;
-    if (selectedOutfitId === 'tailored-silhouette') {
-      setSelectedOutfitId('athletic-grey-set');
-    }
     setWornBottom(selectedJeans);
     setModelConfirmed(true);
     setIsAutoRotating(true);
-    toast.success(`${selectedJeans.name} fitted! Model is now rotating 360° in your outfit.`);
+    toast.success(`${selectedJeans.name} fitted! 3D Model is now rotating 360° in your outfit.`);
     stageSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
   const handleWearBothAndRotate = () => {
-    if (selectedOutfitId === 'tailored-silhouette') {
-      setSelectedOutfitId('athletic-grey-set');
-    }
     setWornTop(selectedTop);
     setWornBottom(selectedJeans);
     setModelConfirmed(true);
     setIsAutoRotating(true);
-    toast.success(`Fitted ${selectedTop.name} + ${selectedJeans.name} and started 360° rotation!`);
+    toast.success(`Fitted ${selectedTop.name} + ${selectedJeans.name} on 3D Model and started 360° rotation!`);
   };
 
   const handleClearFittedOutfit = () => {
@@ -1059,43 +1035,9 @@ export function CreateModel() {
               </button>
             </div>
 
-            {/* Base Model Turnaround Preset */}
-            <div className="mb-3.5">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10.5px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                  Base Model Pose:
-                </span>
-                <span className="text-[10.5px] font-medium text-neutral-400">
-                  {active360Frames.length} Frames (360°)
-                </span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {clothingOptions.slice(0, 4).map((opt) => {
-                  const isSelected = selectedOutfitId === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setSelectedOutfitId(opt.id)}
-                      className={`px-2.5 py-1.5 rounded-xl text-left border transition-all cursor-pointer ${
-                        isSelected
-                          ? 'border-neutral-950 bg-neutral-950 text-white dark:border-white dark:bg-white dark:text-neutral-950 shadow-sm'
-                          : 'border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/50 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-600'
-                      }`}
-                    >
-                      <div className="text-[10.5px] font-bold truncate leading-tight">{opt.name}</div>
-                      <div className={`text-[9px] uppercase tracking-wider mt-0.5 truncate ${isSelected ? 'text-neutral-300 dark:text-neutral-600' : 'text-neutral-400'}`}>
-                        {opt.category}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Model Visual Stage Display (360° Sprite/Frame Sequence Viewer) */}
+            {/* Model Visual Stage Display (Real 3D Dressed Model Viewer) */}
             <div 
-              className="relative rounded-2xl bg-gradient-to-b from-neutral-50 via-neutral-100 to-neutral-200/50 dark:from-[#181818] dark:via-[#141414] dark:to-[#0c0c0c] border border-neutral-200/70 dark:border-neutral-800 flex flex-col items-center justify-between p-3.5 min-h-[620px] sm:min-h-[660px] select-none overflow-hidden group shadow-inner"
+              className="relative rounded-2xl bg-gradient-to-b from-neutral-50 via-neutral-100 to-neutral-200/50 dark:from-[#181818] dark:via-[#141414] dark:to-[#0c0c0c] border border-neutral-200/70 dark:border-neutral-800 flex flex-col items-center justify-between p-3.5 min-h-[600px] sm:min-h-[640px] select-none overflow-hidden group shadow-inner"
             >
               {/* Top Controls Bar: Stats Button + Minimal Auto-Rotate */}
               <div className="w-full flex items-center justify-between gap-2 z-20">
@@ -1193,23 +1135,17 @@ export function CreateModel() {
                 </div>
               )}
 
-              {/* Center 360 Viewer */}
+              {/* Center 3D Model Dressing Viewer */}
               <div className="relative flex-1 w-full h-[540px] sm:h-[580px] flex items-center justify-center my-1 overflow-hidden">
-                <Model360Viewer
-                  frames={active360Frames}
-                  totalFrames={active360Frames.length}
-                  sensitivity={viewerConfig.dragSensitivity}
-                  loop={viewerConfig.loop}
-                  autoPlay={isAutoRotating}
-                  autoPlaySpeed={viewerConfig.autoPlaySpeed}
-                  preloadImages={viewerConfig.preloadImages}
-                  alt={`${gender} Digital Twin 360 wearing ${selectedOutfit.name}`}
-                  className="h-full w-full min-h-[520px]"
+                <Model3DDressingViewer
                   gender={gender}
+                  bodyType={bodyType}
                   heightCm={appliedHeightCm}
                   measurements={appliedMeasurements}
                   wornTop={wornTop}
                   wornBottom={wornBottom}
+                  autoRotate={isAutoRotating}
+                  className="h-full w-full min-h-[520px]"
                 />
               </div>
 
