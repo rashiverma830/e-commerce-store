@@ -90,3 +90,20 @@ body {
   filter: grayscale(0%) contrast(100%);
 }
 
+/* Smooth progressive-enhancement disclosure transitions for FAQ details */
+details.faq-item::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+details.faq-item:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.faq-item::details-content {
+    transition: block-size 0.28s ease-in-out, content-visibility 0.28s allow-discrete;
+  }
+}
+
