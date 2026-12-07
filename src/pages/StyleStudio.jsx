@@ -21,7 +21,31 @@ import {
   Wand2
 } from 'lucide-react';
 import { useCart } from '../hooks/useCart';
+import { products as shopProducts } from '../data/products';
 import { toast } from 'sonner';
+
+const SHOP_CATEGORIES = [
+  'All Pieces',
+  'Outerwear',
+  'Dresses',
+  'Knitwear',
+  'Bottoms',
+  'Accessories',
+  'Shoes',
+  'Bags',
+  'Handwatches'
+];
+
+const SHOP_CATEGORY_TO_SLOT = {
+  Outerwear: 'tops',
+  Dresses: 'tops',
+  Knitwear: 'tops',
+  Bottoms: 'bottoms',
+  Shoes: 'shoes',
+  Accessories: 'accessories',
+  Bags: 'accessories',
+  Handwatches: 'accessories'
+};
 
 // Sample wardrobe catalog items for quick trial
 const defaultWardrobe = [
@@ -29,6 +53,7 @@ const defaultWardrobe = [
   {
     id: 'top-linen',
     category: 'tops',
+    shopCategory: 'Outerwear',
     name: 'Relaxed Linen Shirt',
     color: 'Sand Beige',
     price: 290,
@@ -38,6 +63,7 @@ const defaultWardrobe = [
   {
     id: 'top-blazer',
     category: 'tops',
+    shopCategory: 'Outerwear',
     name: 'Single-Breasted Blazer',
     color: 'Light Grey',
     price: 650,
@@ -47,6 +73,7 @@ const defaultWardrobe = [
   {
     id: 'top-1',
     category: 'tops',
+    shopCategory: 'Outerwear',
     name: 'Oversized Silk Blazer',
     color: 'Ivory Beige',
     price: 890,
@@ -56,6 +83,7 @@ const defaultWardrobe = [
   {
     id: 'top-2',
     category: 'tops',
+    shopCategory: 'Outerwear',
     name: 'Rose Wool Crop Jacket',
     color: 'Rose Magenta',
     price: 680,
@@ -65,6 +93,7 @@ const defaultWardrobe = [
   {
     id: 'top-3',
     category: 'tops',
+    shopCategory: 'Knitwear',
     name: 'Minimalist Cashmere Knit',
     color: 'Warm Taupe',
     price: 540,
@@ -74,6 +103,7 @@ const defaultWardrobe = [
   {
     id: 'top-4',
     category: 'tops',
+    shopCategory: 'Outerwear',
     name: 'Zara Silk Tailored Shirt',
     color: 'Pure White',
     price: 320,
@@ -85,6 +115,7 @@ const defaultWardrobe = [
   {
     id: 'bot-trouser',
     category: 'bottoms',
+    shopCategory: 'Bottoms',
     name: 'Tailored Trouser',
     color: 'Slate Grey',
     price: 420,
@@ -94,6 +125,7 @@ const defaultWardrobe = [
   {
     id: 'bot-1',
     category: 'bottoms',
+    shopCategory: 'Bottoms',
     name: 'Wide-Leg High-Rise Trousers',
     color: 'Rose Magenta',
     price: 490,
@@ -103,6 +135,7 @@ const defaultWardrobe = [
   {
     id: 'bot-2',
     category: 'bottoms',
+    shopCategory: 'Bottoms',
     name: 'Pleated Parisian Midi Skirt',
     color: 'Onyx Black',
     price: 620,
@@ -112,6 +145,7 @@ const defaultWardrobe = [
   {
     id: 'bot-3',
     category: 'bottoms',
+    shopCategory: 'Bottoms',
     name: 'Structured Straight-Leg Jeans',
     color: 'Raw Denim Indigo',
     price: 380,
@@ -123,6 +157,7 @@ const defaultWardrobe = [
   {
     id: 'shoe-1',
     category: 'shoes',
+    shopCategory: 'Shoes',
     name: 'Sculpted Stiletto Heels',
     color: 'Midnight Black',
     price: 750,
@@ -132,6 +167,7 @@ const defaultWardrobe = [
   {
     id: 'shoe-2',
     category: 'shoes',
+    shopCategory: 'Shoes',
     name: 'Minimalist Leather Loafers',
     color: 'Caramel Brown',
     price: 620,
@@ -143,6 +179,7 @@ const defaultWardrobe = [
   {
     id: 'acc-1',
     category: 'accessories',
+    shopCategory: 'Bags',
     name: 'Prada Sculptural Leather Handbag',
     color: 'Champagne Gold',
     price: 1850,
@@ -152,12 +189,27 @@ const defaultWardrobe = [
   {
     id: 'acc-2',
     category: 'accessories',
+    shopCategory: 'Accessories',
     name: 'Gold Cascade Drop Earrings',
     color: '18k Gold',
     price: 420,
     image: '/trendy-jewelry.jpg',
     tag: 'Jewelry'
   }
+];
+
+const studioCatalog = [
+  ...defaultWardrobe,
+  ...shopProducts.map((p) => ({
+    id: `shop-${p._id}`,
+    category: SHOP_CATEGORY_TO_SLOT[p.category] || 'tops',
+    shopCategory: p.category,
+    name: p.name,
+    color: p.materials ? p.materials.replace(/\.$/, '') : p.category,
+    price: p.price,
+    image: p.img1 || p.images?.[0] || '',
+    tag: p.category
+  }))
 ];
 
 const virtualModels = [
@@ -239,7 +291,7 @@ const trialVideos = [
 
 export function StyleStudio() {
   const { addToCart } = useCart();
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [activeCategory, setActiveCategory] = useState('All Pieces');
   const [selectedModel, setSelectedModel] = useState(virtualModels[0]);
   const [selectedLookIndex, setSelectedLookIndex] = useState(0);
   const modelStageRef = useRef(null);
@@ -247,10 +299,10 @@ export function StyleStudio() {
   
   // Equipped slots on the virtual model
   const [equipped, setEquipped] = useState({
-    tops: defaultWardrobe[1], // Rose jacket
-    bottoms: defaultWardrobe[4], // Wide-leg pants
-    shoes: defaultWardrobe[7], // Stiletto
-    accessories: defaultWardrobe[9] // Handbag
+    tops: defaultWardrobe.find(i => i.id === 'top-2') || defaultWardrobe[0],
+    bottoms: defaultWardrobe.find(i => i.id === 'bot-1') || defaultWardrobe[6],
+    shoes: defaultWardrobe.find(i => i.id === 'shoe-1') || defaultWardrobe[10],
+    accessories: defaultWardrobe.find(i => i.id === 'acc-1') || defaultWardrobe[12]
   });
 
   // Fit complete curated look onto model
@@ -394,8 +446,8 @@ export function StyleStudio() {
   };
 
   // Filter catalog
-  const filteredCatalog = defaultWardrobe.filter(item => 
-    activeCategory === 'all' ? true : item.category === activeCategory
+  const filteredCatalog = studioCatalog.filter(item =>
+    activeCategory === 'All Pieces' ? true : item.shopCategory === activeCategory
   );
 
   const totalOutfitPrice = Object.values(equipped)
@@ -623,27 +675,37 @@ export function StyleStudio() {
               </span>
             </div>
 
-            {/* Category Filter Pills */}
-            <div className="flex items-center gap-1.5 pb-4 overflow-x-auto no-scrollbar mb-2">
-              {[
-                { id: 'all', label: 'All Pieces' },
-                { id: 'tops', label: 'Tops & Coats' },
-                { id: 'bottoms', label: 'Jeans & Bottoms' },
-                { id: 'shoes', label: 'Shoes' },
-                { id: 'accessories', label: 'Bags & Acc' }
-              ].map(tab => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveCategory(tab.id)}
-                  className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 transition-all ${
-                    activeCategory === tab.id
-                      ? 'bg-neutral-900 dark:bg-white text-white dark:text-black shadow-sm'
-                      : 'bg-neutral-100 dark:bg-neutral-800/80 text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+            {/* Category Filter Pills (All Shop Categories) */}
+            <div
+              role="group"
+              aria-label="Filter closet pieces by category"
+              className="flex items-center gap-1.5 pb-4 overflow-x-auto no-scrollbar mb-2 scroll-smooth"
+            >
+              {SHOP_CATEGORIES.map((category) => {
+                const isSelected = activeCategory === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={(e) => {
+                      setActiveCategory(category);
+                      e.currentTarget.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'nearest',
+                        inline: 'nearest'
+                      });
+                    }}
+                    className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 transition-all cursor-pointer border ${
+                      isSelected
+                        ? 'bg-neutral-900 dark:bg-white text-white dark:text-black border-neutral-900 dark:border-white shadow-sm'
+                        : 'bg-neutral-100 dark:bg-neutral-800/80 text-neutral-600 dark:text-neutral-400 border-transparent hover:text-black dark:hover:text-white'
+                    }`}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Catalog Grid */}
